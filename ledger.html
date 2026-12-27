@@ -347,7 +347,7 @@ div.stat:active{background:none}
 <script>
 /* Calendar-and-Expenses：這一頁放在主畫面（index.html）裡面，資料用主畫面的同一個資料庫 */
 (function(){
-  var BUILD="d2a800be00",P=null;
+  var BUILD="b7093d555d",P=null;
   try{P=window.parent!==window&&window.parent.claude&&window.parent.__appLedgerHost?window.parent:null}catch(_){P=null}
   if(!P){window.claude={use:function(){return new Promise(function(){})}};try{location.replace("./#ledger")}catch(_){}return}
   if(P.__appLedgerHost.build!==BUILD){window.__ledOld=true;window.claude={use:function(){return new Promise(function(){})}};return}
@@ -1367,7 +1367,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 (function(){
   "use strict";
   document.addEventListener("click",function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest("button[data-lsw]");if(!b)return;ev.preventDefault();var m=b.dataset.lsw;if(m==="l")return;try{parent.__appSwitch(m)}catch(_){}});
-  window.__ledNames=function(n){if(!n)return;document.querySelectorAll("button[data-lsw]").forEach(function(b){var k=b.dataset.lsw,t=n[k];if(k==="p")b.hidden=!t;if(t&&b.textContent!==t)b.textContent=t})};
+  window.__ledNames=function(n){if(!n)return;document.querySelectorAll("button[data-lsw]").forEach(function(b){var k=b.dataset.lsw,t=n[k];if(k==="p")b.hidden=!t;if(t&&b.textContent!==t)b.textContent=t});if(Array.isArray(n.o))document.querySelectorAll(".vsw").forEach(function(w){var bs=[].slice.call(w.querySelectorAll("button[data-lsw]"));if(!bs.length||bs.map(function(b){return b.dataset.lsw}).join()===n.o.join())return;n.o.forEach(function(k){bs.forEach(function(b){if(b.dataset.lsw===k)w.appendChild(b)})})})};
   try{window.__ledNames(parent.__appNames&&parent.__appNames())}catch(_){}
   var sw=document.getElementById("lvswr"),fl=document.getElementById("lvswf");
   if(sw&&fl&&"IntersectionObserver" in window){try{new IntersectionObserver(function(es){var e=es[es.length-1];fl.hidden=!(!e.isIntersecting&&e.boundingClientRect.top<0)}).observe(sw)}catch(_){}}

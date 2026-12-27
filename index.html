@@ -176,7 +176,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <header class="band top">
   <div class="ttlw"><h1 class="hand" id="ttl">文的行事曆</h1><button type="button" class="x" id="ttledit" aria-label="改名稱">✎</button><button class="nb t srbtn" id="fsrchb" type="button" aria-expanded="false" aria-controls="fsrch">🔍 搜尋</button><button class="nb t srbtn" id="srchb" type="button" aria-expanded="false" aria-controls="srch">🔍 搜尋</button><button class="nb t sychip" id="sychip" type="button" hidden>☁ 已同步</button></div>
   <form class="add ttlf" id="ttlform" hidden autocomplete="off"><input id="ttlin" maxlength="30" aria-label="行事曆名稱"><button type="submit">儲存</button><button type="button" class="mb2" id="ttlcancel">取消</button></form>
-  <div class="vswr"><div class="vsw" id="vsw" role="group" aria-label="切換行事曆"><button type="button" data-fsw="m" aria-pressed="true">我的行事曆</button><button type="button" data-fsw="f" aria-pressed="false">朋友行事曆</button><button type="button" data-fsw="p" aria-pressed="false">同儕紀錄</button><button type="button" data-fsw="l" aria-pressed="false">記帳本</button></div><button type="button" class="x" id="vswed" aria-label="改切換鈕上的名字">✎</button></div>
+  <div class="vswr"><div class="vsw" id="vsw" role="group" aria-label="切換行事曆"><button type="button" data-fsw="m" aria-pressed="true">我的行事曆</button><button type="button" data-fsw="f" aria-pressed="false">朋友行事曆</button><button type="button" data-fsw="p" aria-pressed="false">同儕紀錄</button><button type="button" data-fsw="l" aria-pressed="false">記帳本</button></div><button type="button" class="x" id="vswed" aria-label="改切換鈕的名字和位置">✎</button></div>
   <div class="nav">
     <button class="nb" id="prev" aria-label="上個月">‹</button>
     <h2 class="hand" id="mlabel">2026 年 12 月</h2>
@@ -983,6 +983,7 @@ body:not(.pmode) #pview{display:none!important}
       if(isObj(fo.hide))fr.hide={day:fo.hide.day===true,up:fo.hide.up===true};
       if(typeof fo.myName==="string"&&fo.myName.trim())fr.myName=fo.myName.trim().slice(0,20);
       if(typeof fo.lname==="string"&&fo.lname.trim())fr.lname=fo.lname.trim().slice(0,20);
+      if(Array.isArray(fo.vo)){var vo=fo.vo.filter(function(k,i,z){return ["m","f","p","l"].indexOf(k)>=0&&z.indexOf(k)===i});if(vo.length)fr.vo=vo}
       if(isObj(fo.nm))fr.nm={up:typeof fo.nm.up==="string"?fo.nm.up.slice(0,20):"",cfg:typeof fo.nm.cfg==="string"?fo.nm.cfg.slice(0,20):""};
       ["tx","off"].forEach(function(t){if(!isObj(fo[t]))return;var x={};Object.keys(fo[t]).slice(0,30).forEach(function(k){var v=fo[t][k];if(t==="tx"&&typeof v==="string"&&v)x[k]=v.slice(0,200);if(t==="off"&&v===true)x[k]=true});fr[t]=x});
       if(Array.isArray(fo.order))fr.order=fo.order.filter(function(k){return k==="day"||k==="up"});
@@ -1344,6 +1345,7 @@ const PL_DK="cae-plog-draft",PL_LK="cae-plog-ui";
 const PL_BAR="slate";
 let plY=2026,plM=0,plSel="",plRet="",pDlg=null;
 let lmode=false,LSCR=0;
+const VO_ALL=["m","f","p","l"];
 let PL=[],PLRAW={},PSET=null,PNOTES="",pmode=false,plSC=null,plSK,plEd=null,plWho=[],plEmos=[],plLevel=null,plQ="",plW="",plOpen=null,plSort=-1,plNT=0,plNDirty=false,PSCR=0,plReady=false;
 
 let db=null,canWrite=true,lastDel=null,tTimer=0;
@@ -3482,7 +3484,8 @@ function frS(){
   const tx={},off={},vt=v.tx&&typeof v.tx==="object"?v.tx:{},vo=v.off&&typeof v.off==="object"?v.off:{};
   ["add","mine","empty","next","inmine","hcat","hui","hreset","myhead","ppl"].forEach(k=>{const x=str(vt[k],200);if(x)tx[k]=x;if(vo[k]===true)off[k]=true});
   const ps=new Set(),ppl=(Array.isArray(v.ppl)?v.ppl:[]).map(x=>typeof x==="string"?x.trim().slice(0,20):"").filter(x=>x&&!ps.has(x)&&!!ps.add(x)).slice(0,200);
-  frSC={name:str(v.name,20)||d.name,myName:str(v.myName,20)||d.myName,lname:str(v.lname,20)||"記帳本",cats,hide:{day:h.day===true,up:h.up===true},nm:{up:str(nm.up,20),cfg:str(nm.cfg,20)},order:o,
+  const swo=(Array.isArray(v.vo)?v.vo:[]).filter((k,i,a)=>VO_ALL.includes(k)&&a.indexOf(k)===i);VO_ALL.forEach(k=>{if(!swo.includes(k))swo.push(k)});
+  frSC={vo:swo,name:str(v.name,20)||d.name,myName:str(v.myName,20)||d.myName,lname:str(v.lname,20)||"記帳本",cats,hide:{day:h.day===true,up:h.up===true},nm:{up:str(nm.up,20),cfg:str(nm.cfg,20)},order:o,
     n:Number.isInteger(n)&&n>=1&&n<=10?n:d.n,who:typeof v.who==="boolean"?v.who:d.who,upDays:[30,60,90,180,365].includes(u)?u:d.upDays,tx,off,xMark:typeof v.xMark==="boolean"?v.xMark:d.xMark,ppl};
   frSK=FSET;return frSC;
 }
@@ -3565,6 +3568,7 @@ function frRowMain(f,S,k){
 function frSw(){
   const S=frS();
   document.querySelectorAll("button[data-fsw]").forEach(b=>{const m=b.dataset.fsw,n=m==="l"?S.lname:m==="f"?S.name:m==="p"?plS().tab:S.myName,on=m==="l"?lmode:lmode?false:m==="f"?fmode:m==="p"?pmode:!fmode&&!pmode;b.setAttribute("aria-pressed",String(on));if(m==="p")b.hidden=!PL_ON;if(b.textContent!==n)b.textContent=n});
+  document.querySelectorAll(".vsw").forEach(w=>{const bs=[...w.querySelectorAll("button[data-fsw]")];if(bs.length&&bs.map(b=>b.dataset.fsw).join()!==S.vo.join())S.vo.forEach(k=>{const b=bs.find(x=>x.dataset.fsw===k);if(b)w.appendChild(b)})});
   const cl=$("vswf");if(cl)cl.hidden=!frOut;
   const ed=$("vswed");if(ed)ed.hidden=!canWrite;
   try{if(window.__appLedgerHost)window.__appLedgerHost.names()}catch(_){}
@@ -3776,7 +3780,7 @@ function frCfg(S){
   const el=$("fcfg");if(!el)return;
   const dis=canWrite?"":"disabled",bn=k=>k==="day"?"這天的事":frCardName("up",S),hint=(k,st)=>{const x=frTx(k,S);return x?`<p class="hint"${st?` style="${st}"`:""}>${x}</p>`:""};
   let h=`<div class="bkb"><button class="mb2" type="button" data-fact="ted" ${dis}>✎ 改畫面上的字</button></div><p class="hint">按了之後，有虛線框的字都能改：區塊名稱、按鈕和說明文字，說明文字也能藏起來。</p>`;
-  h+=`<h4>切換鈕上的名字</h4><ul class="rows cfgl"><li><span></span><span>${esc(S.myName)}｜${esc(S.name)}</span><span class="ra"><button class="x" type="button" data-fact="names" aria-label="改切換鈕上的名字" ${dis}>✎</button></span></li></ul>`;
+  h+=`<h4>切換鈕的名字和位置</h4><ul class="rows cfgl"><li><span></span><span>${S.vo.filter(k=>k!=="p"||PL_ON).map(k=>esc(k==="m"?S.myName:k==="f"?S.name:k==="p"?plS().tab:S.lname)).join("｜")}</span><span class="ra"><button class="x" type="button" data-fact="names" aria-label="改切換鈕的名字和位置" ${dis}>✎</button></span></li></ul>`;
   {const pn=frNames(),pl=esc(frTxt("ppl",S));h+=`<h4>${frTx("ppl",S)}</h4><ul class="rows cfgl"><li><span></span><span class="fppv">${pn.length?`${pn.length} 位：${esc(pn.slice(0,6).join("、"))}${pn.length>6?"…":""}`:"還沒有名字"}</span><span class="ra"><button class="x" type="button" data-fact="ppl" aria-label="編輯${pl}" ${dis}>✎</button></span></li></ul>`}
   h+=`<h4>要顯示哪些區塊</h4><ul class="rows cfgl">`+S.order.map((k,i)=>`<li><input type="checkbox" data-fset="show" data-k="${k}" ${S.hide[k]?"":"checked"} ${dis} aria-label="顯示「${esc(bn(k))}」"><span>${esc(bn(k))}</span><span class="ra"><button class="x" type="button" data-fact="ord" data-k="${k}" data-v="-1" ${i&&canWrite?"":"disabled"} aria-label="把「${esc(bn(k))}」往上移">↑</button><button class="x" type="button" data-fact="ord" data-k="${k}" data-v="1" ${i<S.order.length-1&&canWrite?"":"disabled"} aria-label="把「${esc(bn(k))}」往下移">↓</button>${k==="up"?`<button class="x" type="button" data-fact="cardname" data-k="up" aria-label="改「${esc(bn(k))}」的名稱" ${dis}>✎</button>`:""}</span></li>`).join("")+`</ul>`;
   h+=`<h4>月曆格子</h4><div class="vcats"><label class="vck"><input type="checkbox" data-fset="who" ${S.who?"checked":""} ${dis}>名字放在事情前面</label><label class="vck"><input type="checkbox" data-fset="xMark" ${S.xMark?"checked":""} ${dis}>過去日子的 ╳</label></div><label class="vfl">每格最多顯示幾件<select class="cfgsel" data-fset="n" aria-label="每格最多顯示幾件" ${dis}>${[1,2,3,4,5,6,8,10].map(n=>`<option value="${n}" ${n===S.n?"selected":""}>${n} 件</option>`).join("")}</select></label>`;
@@ -3803,7 +3807,7 @@ function frLay(S){
 async function frSaveS(patch,msg){
   if(!db||!canWrite)return false;
   const S=frS(),prev=FSET?JSON.parse(JSON.stringify(FSET)):null;
-  const d={name:S.name,myName:S.myName,lname:S.lname,cats:S.cats,hide:S.hide,nm:S.nm,order:S.order,n:S.n,who:S.who,upDays:S.upDays,tx:S.tx,off:S.off,xMark:S.xMark,ppl:S.ppl,...patch,at:new Date().toISOString()};
+  const d={vo:S.vo,name:S.name,myName:S.myName,lname:S.lname,cats:S.cats,hide:S.hide,nm:S.nm,order:S.order,n:S.n,who:S.who,upDays:S.upDays,tx:S.tx,off:S.off,xMark:S.xMark,ppl:S.ppl,...patch,at:new Date().toISOString()};
   FSET=d;frRefresh();
   if(!(await write(()=>db.doc("settings/friends").set(d)))){FSET=prev;frRefresh();return false}
   if(msg)toast(msg,prev?{path:"settings/friends",data:{...prev,at:new Date().toISOString()}}:{path:"settings/friends",del:true});
@@ -3887,10 +3891,15 @@ function frSrOpen(on){fSr.open=on;const S=frS();frSrRender(S);frGrid(S);if(on){c
 /* 小視窗：改切換鈕的名字、改區塊名稱、改朋友行事曆裡的字 */
 function frDlgOpen(o){
   fDlg=o;const d=$("fdlg");if(!d)return;d.classList.remove("fpp");
-  d.innerHTML=`<form autocomplete="off"><h3 class="hand">${esc(o.title)}</h3>${o.fields.map((f,i)=>`<label class="vfl">${esc(f.l)}${f.area?`<textarea data-fdl="${i}" rows="4" maxlength="${f.max||200}">${esc(f.v)}</textarea>`:`<input data-fdl="${i}" maxlength="${f.max||20}" value="${esc(f.v)}" placeholder="${esc(f.ph||"")}">`}</label>`).join("")}${o.offL?`<label class="vck"><input type="checkbox" data-fdo ${o.off?"checked":""}>${esc(o.offL)}</label>`:""}<p class="err" data-fde hidden></p><div class="bkb"><button type="submit" class="tdp">儲存</button><button type="button" class="mb2" data-fdb="no">取消</button>${o.reset?`<button type="button" class="mb2" data-fdb="reset">恢復原本的</button>`:""}</div></form>`;
+  d.innerHTML=`<form autocomplete="off"><h3 class="hand" ${o.fields.some(f=>f.k)?'tabindex="-1" autofocus':""}>${esc(o.title)}</h3>${o.hint?`<p class="hint fmh">${esc(o.hint)}</p>`:""}${o.fields.map((f,i)=>f.k?`<div class="fmv" data-fmk="${f.k}"><label class="vfl">${esc(f.l)}<input data-fdl="${i}" maxlength="20" value="${esc(f.v)}" placeholder="${esc(f.ph||"")}"></label><button type="button" data-fmu="-1" aria-label="${esc(f.l)}往前移">↑</button><button type="button" data-fmu="1" aria-label="${esc(f.l)}往後移">↓</button></div>`:`<label class="vfl">${esc(f.l)}${f.area?`<textarea data-fdl="${i}" rows="4" maxlength="${f.max||200}">${esc(f.v)}</textarea>`:`<input data-fdl="${i}" maxlength="${f.max||20}" value="${esc(f.v)}" placeholder="${esc(f.ph||"")}">`}</label>`).join("")}${o.offL?`<label class="vck"><input type="checkbox" data-fdo ${o.off?"checked":""}>${esc(o.offL)}</label>`:""}<p class="err" data-fde hidden></p><div class="bkb"><button type="submit" class="tdp">儲存</button><button type="button" class="mb2" data-fdb="no">取消</button>${o.reset?`<button type="button" class="mb2" data-fdb="reset">恢復原本的</button>`:""}</div></form>`;
   try{d.showModal()}catch(_){d.setAttribute("open","")}
+  if(d.querySelector("[data-fmk]")){fmEnds();try{d.querySelector("h3").focus()}catch(_){}return}
   const i=d.querySelector("[data-fdl]");if(i){try{i.focus()}catch(_){}}
 }
+/* 排位置：最前面的不能再往前，最後面的不能再往後 */
+function fmRows(){return [...$("fdlg").querySelectorAll("[data-fmk]")]}
+function fmEnds(){const r=fmRows();r.forEach((x,i)=>{x.querySelector('[data-fmu="-1"]').disabled=i===0;x.querySelector('[data-fmu="1"]').disabled=i===r.length-1})}
+function fmMove(b){const x=b.closest("[data-fmk]"),up=b.dataset.fmu==="-1",y=up?x.previousElementSibling:x.nextElementSibling;if(!y||!y.dataset.fmk)return;if(up)x.parentNode.insertBefore(x,y);else x.parentNode.insertBefore(y,x);fmEnds();const f=b.disabled?x.querySelector("[data-fmu]:not(:disabled)"):b;if(f){try{f.focus({preventScroll:true})}catch(_){}}}
 function frDlgClose(){
   const p=fDlg&&fDlg.ppl&&fDlg.undo&&fDlg.msg?fDlg:null;fDlg=null;const d=$("fdlg");if(!d)return;try{if(d.open)d.close()}catch(_){}d.removeAttribute("open");d.innerHTML="";d.classList.remove("fpp");
   /* 名單視窗關掉後，最後一個動作還能在下面的提示按「復原」 */
@@ -3898,13 +3907,16 @@ function frDlgClose(){
 }
 function frNamesDlg(){
   if(!canWrite||!db)return;const S=frS(),M="我的行事曆",F="朋友行事曆",P=PL_TAB,LN="記帳本",ps=PL_ON?plS():null,f0=S.myName!==M||S.name!==F||S.lname!==LN,p0=!!ps&&ps.tab!==P;
-  const fields=[{l:"我的行事曆",v:S.myName,ph:M},{l:"朋友行事曆",v:S.name,ph:F}];if(ps)fields.push({l:"同儕紀錄",v:ps.tab,ph:P});fields.push({l:"記帳本",v:S.lname,ph:LN});
-  frDlgOpen({title:"改切換鈕上的名字",fields,
-    reset:f0||p0?async()=>{if(f0)await frSaveS({myName:M,name:F,lname:LN},p0?null:"名字改回原本的了。");if(p0)await plSave({tab:""},"名字改回原本的了。")}:null,
-    save:async v=>{let a=(v[0]||M).slice(0,20),b=(v[1]||F).slice(0,20),c=ps?(v[2]||P).slice(0,20):"",l=(v[ps?3:2]||LN).slice(0,20);
+  const of={m:{k:"m",l:"我的行事曆",v:S.myName,ph:M},f:{k:"f",l:"朋友行事曆",v:S.name,ph:F},p:ps?{k:"p",l:"同儕紀錄",v:ps.tab,ph:P}:null,l:{k:"l",l:"記帳本",v:S.lname,ph:LN}};
+  const fields=S.vo.map(k=>of[k]).filter(Boolean),o0=S.vo.join()!==VO_ALL.join(),q0=f0||o0;
+  frDlgOpen({title:"改切換鈕的名字和位置",hint:"按 ↑ ↓ 換位置，最上面的會排在最左邊。",fields,
+    reset:q0||p0?async()=>{if(q0)await frSaveS({myName:M,name:F,lname:LN,vo:[...VO_ALL]},p0?null:"名字和位置改回原本的了。");if(p0)await plSave({tab:""},"名字和位置改回原本的了。")}:null,
+    save:async v=>{const ks=fmRows().map(x=>x.dataset.fmk),g=(k,d)=>{const i=ks.indexOf(k);return ((i<0?"":v[i])||d).slice(0,20)},a=g("m",M),b=g("f",F),c=ps?g("p",P):"",l=g("l",LN);
       const all=ps?[a,b,c,l]:[a,b,l];if(new Set(all).size<all.length)return (ps?"四":"三")+"個名字要不一樣，才分得出來。";
-      const c1=a!==S.myName||b!==S.name||l!==S.lname,c2=!!ps&&c!==ps.tab;if(!c1&&!c2)return;
-      if(c1)await frSaveS({myName:a,name:b,lname:l},c2?null:"切換鈕上的名字改好了。");if(c2)await plSave({tab:c===P?"":c},"切換鈕上的名字改好了。")}});
+      const vo=[...ks];S.vo.forEach((k,i)=>{if(!vo.includes(k))vo.splice(i,0,k)});
+      const n1=a!==S.myName||b!==S.name||l!==S.lname,o1=vo.join()!==S.vo.join(),c1=n1||o1,c2=!!ps&&c!==ps.tab;if(!c1&&!c2)return;
+      const msg="切換鈕的"+(o1?(n1||c2?"名字和位置":"位置"):"名字")+"改好了。";
+      if(c1)await frSaveS({myName:a,name:b,lname:l,vo},c2?null:msg);if(c2)await plSave({tab:c===P?"":c},msg)}});
 }
 function frTextDlg(k){
   if(!canWrite||!db)return;const S=frS(),d=frTxDefs(S)[k];if(!d)return;const hide=!!d[1],cur=frTxt(k,S);
@@ -4124,7 +4136,7 @@ function frCardDlg(k){
   dl.addEventListener("click",async ev=>{
     /* 點到視窗外面（灰色的地方）才關掉；點到視窗裡的空白不會關 */
     if(ev.target===dl){const r=dl.getBoundingClientRect(),x=ev.clientX,y=ev.clientY;if(!(x||y)||x<r.left||x>r.right||y<r.top||y>r.bottom)frDlgClose();return}
-    if(fDlg&&fDlg.ppl){const b=ev.target.closest&&ev.target.closest("[data-fpa]");if(b&&!b.disabled)await frPplClick(b);return}const b=ev.target.closest&&ev.target.closest("[data-fdb]");if(!b)return;const r=b.dataset.fdb==="reset"&&fDlg&&fDlg.reset;frDlgClose();if(r)await r()});
+    if(fDlg&&fDlg.ppl){const b=ev.target.closest&&ev.target.closest("[data-fpa]");if(b&&!b.disabled)await frPplClick(b);return}const mv=ev.target.closest&&ev.target.closest("[data-fmu]");if(mv){if(!mv.disabled)fmMove(mv);return}const b=ev.target.closest&&ev.target.closest("[data-fdb]");if(!b)return;const r=b.dataset.fdb==="reset"&&fDlg&&fDlg.reset;frDlgClose();if(r)await r()});
   dl.addEventListener("submit",async ev=>{ev.preventDefault();if(!fDlg)return;if(fDlg.ppl){await frPplSubmit(ev.target);return}const vals=[...dl.querySelectorAll("[data-fdl]")].map(x=>x.value.trim()),o=dl.querySelector("[data-fdo]"),e=await fDlg.save(vals,!!(o&&o.checked));if(typeof e==="string"){const p=dl.querySelector("[data-fde]");if(p){p.textContent=e;p.hidden=false}}else frDlgClose()});
   fv.addEventListener("keydown",ev=>{const h=ev.target;if(!h||!h.dataset||!h.dataset.ffold)return;if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();frFoldTog(h.dataset.ffold)}});
   fv.addEventListener("input",ev=>frFF(ev.target));
@@ -4315,7 +4327,7 @@ function appLedger(on){
   frSw();
 }
 window.__appSwitch=m=>{if(m==="l"||m==="m"||m==="f"||(m==="p"&&PL_ON))vSwitch(m)};
-window.__appNames=()=>{const S=frS();return {m:S.myName,f:S.name,p:PL_ON?plS().tab:"",l:S.lname}};
+window.__appNames=()=>{const S=frS();return {m:S.myName,f:S.name,p:PL_ON?plS().tab:"",l:S.lname,o:S.vo}};
 window.__appGoSync=()=>{vSwitch("m");setTimeout(()=>{const c=$("sycard");if(c){try{c.scrollIntoView({behavior:"smooth",block:"start"})}catch(_){c.scrollIntoView()}}},80)};
 function vSwitch(m){
   if(m==="l"){appLedger(true);return}
@@ -4800,6 +4812,16 @@ const norm=(snap,fn)=>snap.docs.map(d=>({id:d.id,...(d.data()||{})})).filter(fn)
 .lwrap.on{visibility:visible;pointer-events:auto}
 .lwrap iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 body.lmode>*:not(.lwrap):not(a){display:none!important}
+/* 改切換鈕：每一列右邊的 ↑ ↓ */
+#fdlg .fmv{display:flex;align-items:flex-end;gap:6px}
+#fdlg .fmv .vfl{flex:1 1 0;min-width:0}
+#fdlg .fmv .vfl input{height:46px}
+#fdlg .fmv button{flex:0 0 auto;width:46px;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:calc(18px*var(--fz,1));line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fdlg .fmv button:active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#fdlg .fmv button:disabled{opacity:.3;cursor:default;background:var(--bg);color:var(--ink);border-color:var(--line)}
+#fdlg .fmv button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#fdlg .fmh{margin:-4px 0 0}
+#fdlg h3:focus{outline:none}
 /* 四個切換鈕：手機上排得下 */
 @media (max-width:480px){.vsw button{padding:0 10px}.vswf .vsw button{padding:0 8px;font-size:calc(13px*var(--fz,1))}}
 @media (max-width:422px){.vsw button{padding:0 8px;font-size:calc(14px*var(--fz,1))}}
@@ -4812,7 +4834,7 @@ body.lmode>*:not(.lwrap):not(a){display:none!important}
    切換鈕按「記帳本」就把它蓋上來，按其他的就收起來；兩邊用同一個資料庫，所以不會各存各的。 */
 (function(){
   "use strict";
-  var BUILD="d2a800be00";
+  var BUILD="b7093d555d";
   var wrap=null,fr=null,readyRes=null,readyP=null,isReady=false,shown=false;
   var make=function(){
     if(fr)return;
