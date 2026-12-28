@@ -342,12 +342,11 @@ div.stat:active{background:none}
 <button type="button" class="fab" id="fab" hidden>＋ 記一筆</button>
 <dialog id="dlg" aria-labelledby="dlt"><div class="dh"><h2 class="hand" id="dlt"></h2><button type="button" class="ic" id="dlx" aria-label="關閉">✕</button></div><div class="db" id="dlb"></div></dialog>
 <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button type="button" id="tundo">復原</button></div>
-<input type="file" id="impf" accept=".json,application/json" hidden>
 <noscript><p style="padding:20px">這個頁面需要開啟 JavaScript。</p></noscript>
 <script>
 /* Calendar-and-Expenses：這一頁放在主畫面（index.html）裡面，資料用主畫面的同一個資料庫 */
 (function(){
-  var BUILD="b7093d555d",P=null;
+  var BUILD="03fde789c9",P=null;
   try{P=window.parent!==window&&window.parent.claude&&window.parent.__appLedgerHost?window.parent:null}catch(_){P=null}
   if(!P){window.claude={use:function(){return new Promise(function(){})}};try{location.replace("./#ledger")}catch(_){}return}
   if(P.__appLedgerHost.build!==BUILD){window.__ledOld=true;window.claude={use:function(){return new Promise(function(){})}};return}
@@ -1008,7 +1007,7 @@ const SECS={
   trash:{n:"最近刪除",c:1,f:1,p:()=>`${TRASH.length} 筆`,
     b:()=>(TRASH.length?TRASH.map(t=>`<div class="row"><span class="g">${esc(t.label)}<small>${esc(t.kind)}・${md(kd(new Date(t.at)))} 刪除</small></span><button type="button" class="mb sm" data-act="untrash" data-id="${esc(t.id)}">還原</button></div>`).join("")+`<div class="bar"><button type="button" class="mb del" data-act="trclr" data-arm="再按一次：全部清空">全部清空</button></div>`:`<p class="empty">沒有刪掉的東西。</p>`)+H("trash-tip","刪掉的會留 30 天。")},
   bak:{n:"備份・匯出",c:1,f:1,p:()=>"",
-    b:()=>`${H("bak-csv","試算表（Excel、Google 試算表都能開）","h3","")}<div class="bar"><button type="button" class="mb" data-act="csv" data-id="per">匯出 ${perL(per)}</button><button type="button" class="mb" data-act="csv" data-id="all">匯出全部</button></div>${H("bak-full","完整備份","h3","")}<div class="bar"><button type="button" class="mb" data-act="json">下載完整備份（.json）</button></div>${H("bak-imp","匯入備份","h3","")}<div class="bar"><button type="button" class="mb" data-act="imp" data-id="merge">合併匯入</button><button type="button" class="mb del" data-act="imp" data-id="replace" data-arm="再按一次：用備份取代全部">用備份取代全部</button></div>${H("bak-tip","這裡的備份和匯入只有記帳本。「合併匯入」：同一筆會留比較新的那份。「用備份取代全部」：記帳本整個換成備份的內容（行事曆不會動）。備份檔有你的帳，不要放到公開的地方。")}${H("bak-cl","要連行事曆一起備份：到「我的行事曆」最下面的「備份」，按「下載完整備份」，行事曆和記帳本會存成同一個檔案。雲端同步也在那裡設定，記帳本會跟著一起同步。")}`}
+    b:()=>`${H("bak-csv","試算表（Excel、Google 試算表都能開）","h3","")}<div class="bar"><button type="button" class="mb" data-act="csv" data-id="per">匯出 ${perL(per)}</button><button type="button" class="mb" data-act="csv" data-id="all">匯出全部</button></div>${H("bak-full","完整備份","h3","")}<div class="bar"><button type="button" class="mb" data-act="json">下載完整備份（.json）</button></div>${H("bak-tip","這裡下載的備份只有記帳本。備份檔有你的帳，不要放到公開的地方。")}${H("bak-cl","要匯入備份：到自己的行事曆最下面的「備份」，按「合併匯入」，行事曆和記帳本會一起更新。「下載完整備份」和雲端同步也在那裡，都會連記帳本一起。")}`}
 };
 const DEF=Object.keys(SECS),SX=k=>SECS[k]||(isB(k)?bSec(BLK[k.slice(2)]):null),KEYS=()=>DEF.concat(BLKS.map(b=>"b-"+b.id));
 const order=()=>{const s=(Array.isArray(SECSET.order)?SECSET.order:[]).filter((k,i,a)=>SX(k)&&a.indexOf(k)===i);KEYS().forEach(k=>{if(isB(k)&&!s.includes(k))s.push(k)});DEF.forEach((k,i)=>{if(!s.includes(k)){const p=DEF.slice(0,i).reverse().find(x=>s.includes(x));s.splice(p?s.indexOf(p)+1:0,0,k)}});return s};
@@ -1215,16 +1214,9 @@ function csv(all){
   if(!l.length){toast("沒有可以匯出的記錄。");return}
   return saveFile(`Calendar-and-Expenses-expenses-${all?"all":per}.csv`,"\ufeff"+rows.map(r=>r.map(c).join(",")).join("\r\n"),"text/csv");
 }
-let impMode="merge";
 /* 另一個版本的備份沒有記「一天從幾點開始」時，用那個版本原本的時間 */
 const OTH={"money-book":0};
 window.__ledImport=async(o,mode)=>{const n=await W.importAll(o,mode);if(mode==="replace"&&o.app in OTH){const m=W.get("settings/main")||{};if(m.dh===undefined)await W.batch([{p:"settings/main",v:{...m,dh:OTH[o.app]}}])}return n};
-$("impf").addEventListener("change",async ev=>{
-  const f=ev.target.files[0];ev.target.value="";if(!f)return;
-  try{let o=JSON.parse(await f.text());if(o&&Array.isArray(o.events)){if(o.ledger&&typeof o.ledger==="object")o=o.ledger;else{toast("這個行事曆備份裡沒有記帳本的資料，沒有匯入。");return}}
-    const n=await window.__ledImport(o,impMode);toast(impMode==="replace"?`已換成備份的內容，共 ${n.added} 筆資料。`:n.added+n.updated+n.removed?`已合併：新增 ${n.added}、更新 ${n.updated}、刪除 ${n.removed} 筆資料。`:"已合併：備份裡沒有新的東西。")}
-  catch(e){toast(e&&e.code&&e.code!=="format"?failMsg(e):"這個檔案不是記帳的完整備份（.json），沒有匯入。")}
-});
 
 /* ---------- 按鈕 ---------- */
 const goto=k=>{setArr(false);if(hid(k)){toast(`「${secN(k)}」被藏起來了，到「${secN("cfg")}」可以打開。`);return}setFold(k,false);EL[k].scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})};
@@ -1270,7 +1262,7 @@ const ACT={
   untrash:d=>{const t=TRASH.find(x=>x.id===d.id);if(!t)return;const p=W.get(t.path)?t.path.split("/")[0]+"/"+W.rid():t.path;commit([{p,v:t.doc},{p:"trash/"+t.id}],`已還原「${t.label}」`)},
   trclr:()=>commit(TRASH.map(t=>({p:"trash/"+t.id})),"已清空最近刪除。"),
   csv:d=>csv(d.id==="all"),json:()=>saveFile(`Calendar-and-Expenses-expenses-backup-${now}.json`,JSON.stringify(W.snapshot()),"application/json"),
-  imp:d=>{impMode=d.id;$("impf").click()},
+  
 };
 /* ---------- 移動區塊：每一區縮成一條，拖 ☰ 或按 ↑↓ ---------- */
 let arr=false;
