@@ -313,6 +313,22 @@ div.stat:active{background:none}
 @media (max-width:389px){.vsw button{padding:0 6px}.vswf .vsw button{padding:0 7px}}
 @media (max-width:373px){.vsw button{font-size:calc(13px*var(--fz,1))}}
 @media (max-width:356px){.vsw button,.vswf .vsw button{padding:0 4px;font-size:calc(13px*var(--fz,1))}}
+
+/* 圖片 */
+.pics{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.pth{position:relative;flex:0 0 auto;width:72px;height:72px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pth img{display:block;width:100%;height:100%;object-fit:cover}
+.pth .pno{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:var(--mute);font-size:calc(13px*var(--fz,1))}
+.pth .pvd{position:absolute;left:3px;bottom:3px;max-width:calc(100% - 6px);padding:0 5px;border-radius:6px;background:rgba(0,0,0,.66);color:#fff;font-size:11px;line-height:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pth .pxx{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:15px;line-height:22px;text-align:center}
+.pcx{min-height:36px;margin:4px 0 6px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--major-i);font:inherit;font-size:calc(13px*var(--fz,1));cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pcxs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.pcxs .pcx{margin:0}
+.pcx.get{color:var(--ink)}
+.pcx.arm{background:#c0392b;border-color:#c0392b;color:#fff}
+.pcx:disabled{opacity:.6;cursor:default}
+.pth:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pfx[hidden]{display:none}
+.pxb{display:flex;gap:6px}
 </style>
 </head>
 <body>
@@ -346,9 +362,11 @@ div.stat:active{background:none}
 <script>
 /* Calendar-and-Expenses：這一頁放在主畫面（index.html）裡面，資料用主畫面的同一個資料庫 */
 (function(){
-  var BUILD="03fde789c9",P=null;
+  var BUILD="2edbb61ba5",P=null;
   try{P=window.parent!==window&&window.parent.claude&&window.parent.__appLedgerHost?window.parent:null}catch(_){P=null}
-  if(!P){window.claude={use:function(){return new Promise(function(){})}};try{location.replace("./#ledger")}catch(_){}return}
+  if(!P){window.__lp={list:function(){return []},can:function(){return false}};window.claude={use:function(){return new Promise(function(){})}};try{location.replace("./#ledger")}catch(_){}return}
+  var X=function(){try{return P.__pic||null}catch(_){return null}};
+  window.__lp={list:function(){var x=X();return x?x.forLedger():[]},can:function(){var x=X();return !!x&&x.can()},prep:function(f){return X().prep(f)},attach:function(of,ks){return X().attach(of,ks)},drop:function(ks){X().drop(ks)},clear:function(of,l){return X().clear(of,l)},get:function(of,c){X().get([of],"",c)},view:function(of,id,c){X().open([of],id,c)}};
   if(P.__appLedgerHost.build!==BUILD){window.__ledOld=true;window.claude={use:function(){return new Promise(function(){})}};return}
   window.claude=P.claude;
 })();
@@ -684,6 +702,40 @@ let ptr=false;addEventListener("pointerdown",()=>{ptr=true},true);["pointerup","
 const lastPay=k=>{const p=LS("cae-money-last",{})[k];return PAY[p]?p:""};
 const blank=(k,date)=>({k:k||"out",amt:"",cat:"",pay:lastPay(k||"out"),to:"",title:"",note:"",date:date||now,time:"",fx:false,fc:"",fa:"",fr:""});
 const toDraft=t=>({k:t.k,amt:String(t.amt),cat:t.cat||"",pay:t.pay||"",to:t.to||"",title:t.title||"",note:t.note||"",date:t.date,time:t.time||"",fx:!!t.fx,fc:t.fx?t.fx.cur:"",fa:t.fx?String(t.fx.amt):"",fr:t.fx?String(t.fx.rate):""});
+/* 圖片：放在主畫面那邊，這裡只拿記帳本的小圖來顯示；還沒儲存的先放在表單裡（D._px） */
+const LPX=window.__lp;let PXM={};const PBX=new Set();
+const pxLoad=()=>{PXM={};LPX.list().forEach(p=>{const i=p.of.slice(3);(PXM[i]=PXM[i]||[]).push(p)});Object.keys(PXM).forEach(k=>PXM[k].sort((a,b)=>a.n-b.n))};
+const picsOf=id=>PXM[id]||[];
+const pxV=l=>l.filter(x=>x.v).length,pxUnit=l=>{const v=pxV(l);return !v?"張":v===l.length?"部":"個"},pxName=l=>{const v=pxV(l);return !v?"圖片":v===l.length?"影片":"圖片和影片"};
+const pxCnt=l=>{const v=pxV(l),n=l.length-v;return [n?n+" 張圖片":"",v?v+" 部影片":""].filter(Boolean).join("、")},pxDur=s=>{s=Math.max(1,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return (h?h+":"+(m<10?"0":""):"")+m+":"+(s%60<10?"0":"")+s%60};
+const pxAll=()=>PBX.forEach(f=>{if(!f())PBX.delete(f)});
+window.__ledToast=m=>toast(m);
+window.__ledPics=()=>{pxLoad();pxAll();if(window.__ledReady)render()};
+function picBox(el,D,o){
+  const paint=()=>{
+    if(!el.isConnected)return false;
+    const have=o.id?picsOf(o.id):[],pend=D._px||[],nm=pxName(have),im=(x,c)=>(x.th?`<img src="${esc(x.th)}" alt="">`:`<span class="pno" aria-hidden="true">${x.v?"影片":"圖片"}</span>`)+(x.v?`<span class="pvd" aria-hidden="true">▶︎ ${pxDur(x.s)}</span>`:"");el.hidden=!LPX.can()&&!have.length;
+    el.innerHTML=`<div class="lbr"><span class="lb">圖片、影片（可不加）</span>${LPX.can()?`<span class="pxb"><button type="button" class="mb sm" data-px="add">＋ 圖片</button><button type="button" class="mb sm" data-px="addv">＋ 影片</button></span>`:""}</div>`+(have.length||pend.length?`<div class="pics">${have.map((p,i)=>`<button type="button" class="pth" data-px="view" data-id="${esc(p.id)}" aria-label="看${p.v?"影片":"圖片"} ${i+1}（共 ${have.length} ${pxUnit(have)}）">${im(p)}</button>`).join("")}${pend.map((x,i)=>`<button type="button" class="pth" data-px="drop" data-k="${esc(x.k)}" aria-label="拿掉第 ${i+1} 個還沒存的${x.v?"影片":"圖片"}">${im(x)}<span class="pxx" aria-hidden="true">×</span></button>`).join("")}</div>`:"")+(have.length?`<div class="pcxs"><button type="button" class="pcx get" data-px="get">下載${nm}</button>${LPX.can()?`<button type="button" class="pcx" data-px="clr">${have.length>1?(nm.length>2?`刪除全部（${pxCnt(have)}）`:`刪除全部 ${pxCnt(have)}`):`刪除這${pxUnit(have)}${nm}`}</button>`:""}</div>`:"");
+    return true;
+  };
+  const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.multiple=true;inp.hidden=true;el.after(inp);
+  /* 取消選檔案的時候，不要連視窗一起關掉 */
+  inp.addEventListener("cancel",ev=>ev.stopPropagation());
+  inp.addEventListener("change",async ev=>{ev.stopPropagation();const f=[...(inp.files||[])];inp.value="";if(!f.length)return;D._pw=(D._pw||0)+1;try{const a=await LPX.prep(f);D._px=(D._px||[]).concat(a||[])}catch(_){toast("沒有加進來，請再試一次。")}finally{D._pw--}pxAll()});
+  el.addEventListener("click",ev=>{
+    const b=ev.target.closest("[data-px]");if(!b)return;ev.preventDefault();ev.stopPropagation();const a=b.dataset.px;
+    if(a==="add"||a==="addv"){inp.accept=a==="addv"?"video/*":"image/*";inp.click()}
+    else if(a==="view")LPX.view("tx/"+o.id,b.dataset.id,{d:D.date,t:D.title||(D.k==="mv"?"轉帳":catN(D.cat))||""});
+    else if(a==="get")LPX.get("tx/"+o.id,{d:D.date,t:D.title||(D.k==="mv"?"轉帳":catN(D.cat))||""});
+    else if(a==="clr"){
+      const l=picsOf(o.id);
+      if(b.dataset.arm!=="1"){b.dataset.arm="1";b.classList.add("arm");b.textContent=`再按一次，刪除 ${l.length} ${pxUnit(l)}`;setTimeout(()=>{if(b.isConnected&&b.dataset.arm==="1")paint()},4500);return}
+      b.dataset.arm="2";b.disabled=true;b.textContent="刪除中…";LPX.clear("tx/"+o.id,(okD(D.date)?md(D.date)+" ":"")+(D.title||(D.k==="mv"?"轉帳":catN(D.cat))||""));
+    }
+    else if(a==="drop"){LPX.drop([b.dataset.k]);D._px=(D._px||[]).filter(x=>x.k!==b.dataset.k);paint()}
+  });
+  PBX.add(paint);paint();return {paint};
+}
 function txForm(root,D,o){
   const n="t"+(++uid);
   root.innerHTML=`<form class="fm" novalidate autocomplete="off">
@@ -698,6 +750,7 @@ function txForm(root,D,o){
   <div data-fb="f-time"><span class="lb">${T("f-time","時間（可不填）",{f:1})}</span><div class="ln"><select class="in" data-f="h" aria-label="幾點">${opts(HH,"")}</select><select class="in" data-f="m" aria-label="幾分">${opts(MM,"")}</select><button type="button" class="mb" data-a="now">現在</button></div></div></div>
   <p class="note hot" data-n="date" hidden></p>
   <div data-fb="f-note"><label class="lb" for="${n}-n">${T("f-note","備註（可不填）",{f:1})}</label><textarea class="in" id="${n}-n" data-f="note" rows="1" maxlength="500"></textarea></div>
+  <div class="pfx" data-n="pics"></div>
   <p class="err" role="alert" hidden></p>
   <div class="df">${o.del?`<button type="button" class="mb del" data-a="del">刪除</button>`:""}<button type="submit" class="pri">${esc(o.ok||"記下來")}</button></div></form>`;
   const q=s=>root.querySelector(s),F=k=>q(`[data-f="${k}"]`),err=q(".err");
@@ -783,21 +836,24 @@ function txForm(root,D,o){
       if(CUR[D.fc]&&CUR[D.fc].rate!==fr)ops.push({p:"curs/"+D.fc,v:{...strip(CUR[D.fc]),rate:fr}});
     }
     if(!o.edit){const l=LS("cae-money-last",{});l[D.k]=D.pay;LP("cae-money-last",l)}
-    sb.disabled=true;const ok=await o.save(t,ops);sb.disabled=false;
+    if(D._pw)return bad("圖片或影片還在處理，好了再按一次儲存。");
+    const nid=o.id||W.rid(),px=(D._px||[]).map(x=>x.k);
+    sb.disabled=true;const ok=await o.save(t,ops,nid);sb.disabled=false;
+    if(ok&&px.length){D._px=[];PB.paint();LPX.attach("tx/"+nid,px)}
     if(ok&&!o.edit){Object.assign(D,{amt:"",title:"",note:"",time:"",cat:"",to:"",fx:false,fc:"",fa:"",fr:""});fill();if(document.activeElement&&root.contains(document.activeElement))document.activeElement.blur()}
   };
-  fill();
+  fill();const PB=picBox(q('[data-n="pics"]'),D,o);
   return {paint:()=>{if(auto&&D.date!==now){D.date=now;F("date").value=now}paint()}};
 }
 const txLabel=t=>t.title||(t.k==="mv"?"轉帳":catN(t.cat));
 const saved=t=>`已記下「${txLabel(t)}」${M(t.amt)}${t.date===now?"":"・"+md(t.date)}`;
 function newTx(over){
   const D={...blank(over&&over.k,over&&over.date),...over};
-  const o={re:()=>txForm(openDlg("記一筆"),D,o),save:async(t,ops)=>{const ok=await commit([{p:"tx/"+W.rid(),v:t},...ops],saved(t));if(ok)closeDlg();return ok}};o.re();
+  const o={re:()=>txForm(openDlg("記一筆"),D,o),save:async(t,ops,nid)=>{const ok=await commit([{p:"tx/"+(nid||W.rid()),v:t},...ops],saved(t));if(ok)closeDlg();return ok}};o.re();
 }
 function editTx(id){
   const t=TX.find(x=>x.id===id);if(!t)return;
-  const D=toDraft(t),o={re:()=>txForm(openDlg("修改這一筆"),D,o),edit:1,ok:"儲存",at:t.at,fxName:t.fx&&t.fx.name,
+  const D=toDraft(t),o={id,re:()=>txForm(openDlg("修改這一筆"),D,o),edit:1,ok:"儲存",at:t.at,fxName:t.fx&&t.fx.name,
     save:async(v,ops)=>{if(t.rec)v.rec=t.rec;const ok=await commit([{p:"tx/"+id,v},...ops],"已修改。");if(ok)closeDlg();return ok},
     del:async()=>{if(await commit(trashOps("tx/"+id,"明細",`${md(t.date)} ${txLabel(t)} ${M(t.amt)}`),`已刪除「${txLabel(t)}」`))closeDlg()}};o.re();
 }
@@ -810,6 +866,7 @@ function txRow(t){
   if(t.k==="mv")s.push((payN(t.pay)||"？")+" → "+(payN(t.to)||"？"));else if(payN(t.pay))s.push(payN(t.pay));
   if(t.fx)s.push(`${t.fx.name||t.fx.cur} ${Number(t.fx.amt).toLocaleString("en-US")} × ${t.fx.rate}`);
   if(t.rec)s.push("固定");if(t.note)s.push(t.note);
+  {const l=picsOf(t.id),v=pxV(l),n=l.length-v;if(n)s.push("圖片 "+n+" 張");if(v)s.push("影片 "+v+" 部")}
   return `<button type="button" class="tx" data-act="tx" data-id="${esc(t.id)}"><span class="dot" style="${tv(c?c.color:"gray")}"></span><span class="tt">${esc(ti)}</span><span class="am num${t.k==="in"?" plus":t.k==="mv"?" mute":""}">${t.k==="out"?"−":t.k==="in"?"+":""}${"$"+num(t.amt)}</span>${s.length?`<small>${esc(s.join("・"))}</small>`:""}</button>`;
 }
 const dayT=l=>{const s=sum(l);return [s.o?`支出 ${M(s.o)}`:"",s.i?`收入 ${M(s.i)}`:""].filter(Boolean).join("・")};
@@ -1007,7 +1064,7 @@ const SECS={
   trash:{n:"最近刪除",c:1,f:1,p:()=>`${TRASH.length} 筆`,
     b:()=>(TRASH.length?TRASH.map(t=>`<div class="row"><span class="g">${esc(t.label)}<small>${esc(t.kind)}・${md(kd(new Date(t.at)))} 刪除</small></span><button type="button" class="mb sm" data-act="untrash" data-id="${esc(t.id)}">還原</button></div>`).join("")+`<div class="bar"><button type="button" class="mb del" data-act="trclr" data-arm="再按一次：全部清空">全部清空</button></div>`:`<p class="empty">沒有刪掉的東西。</p>`)+H("trash-tip","刪掉的會留 30 天。")},
   bak:{n:"備份・匯出",c:1,f:1,p:()=>"",
-    b:()=>`${H("bak-csv","試算表（Excel、Google 試算表都能開）","h3","")}<div class="bar"><button type="button" class="mb" data-act="csv" data-id="per">匯出 ${perL(per)}</button><button type="button" class="mb" data-act="csv" data-id="all">匯出全部</button></div>${H("bak-full","完整備份","h3","")}<div class="bar"><button type="button" class="mb" data-act="json">下載完整備份（.json）</button></div>${H("bak-tip","這裡下載的備份只有記帳本。備份檔有你的帳，不要放到公開的地方。")}${H("bak-cl","要匯入備份：到自己的行事曆最下面的「備份」，按「合併匯入」，行事曆和記帳本會一起更新。「下載完整備份」和雲端同步也在那裡，都會連記帳本一起。")}`}
+    b:()=>`${H("bak-csv","試算表（Excel、Google 試算表都能開）","h3","")}<div class="bar"><button type="button" class="mb" data-act="csv" data-id="per">匯出 ${perL(per)}</button><button type="button" class="mb" data-act="csv" data-id="all">匯出全部</button></div>${H("bak-full","完整備份","h3","")}<div class="bar"><button type="button" class="mb" data-act="json">下載完整備份（.json）</button></div>${H("bak-tip","這裡下載的備份只有記帳本。備份檔有你的帳，不要放到公開的地方。")}${H("bak-cl","要匯入備份：到自己的行事曆最下面的「備份」，按「合併匯入」，行事曆和記帳本會一起更新。下載備份和雲端同步也在那裡，都會連記帳本一起。")}`}
 };
 const DEF=Object.keys(SECS),SX=k=>SECS[k]||(isB(k)?bSec(BLK[k.slice(2)]):null),KEYS=()=>DEF.concat(BLKS.map(b=>"b-"+b.id));
 const order=()=>{const s=(Array.isArray(SECSET.order)?SECSET.order:[]).filter((k,i,a)=>SX(k)&&a.indexOf(k)===i);KEYS().forEach(k=>{if(isB(k)&&!s.includes(k))s.push(k)});DEF.forEach((k,i)=>{if(!s.includes(k)){const p=DEF.slice(0,i).reverse().find(x=>s.includes(x));s.splice(p?s.indexOf(p)+1:0,0,k)}});return s};
@@ -1065,7 +1122,7 @@ function render(){
   $("ttl").textContent=NAME();$("ttle").hidden=false;$("arrb").hidden=false;document.title=NAME();
   syncEl();layout();KEYS().forEach(paintSec);arrTick();
   const ts=JSON.stringify([SECSET.txt,SECSET.off,ted]);if(quick&&ts!==qSig){quick=null;const f=document.activeElement;if(f&&bdOf("add").contains(f))f.blur()}qSig=ts;qD=qD||blank("out");
-  if(quick)quick.paint();else quick=txForm(bdOf("add"),qD,{save:(x,ops)=>commit([{p:"tx/"+W.rid(),v:x},...ops],saved(x))});
+  if(quick)quick.paint();else quick=txForm(bdOf("add"),qD,{save:(x,ops,nid)=>commit([{p:"tx/"+(nid||W.rid()),v:x},...ops],saved(x))});
   if($("mgl")&&mg)setH($("mgl"),edRows(mg.t,mgList()));
   srFill();if(!$("srch").hidden)srRun();chipSync();
 }
@@ -1235,7 +1292,7 @@ const ACT={
   curnew:()=>curSheet(""),curedit:d=>curSheet(d.id),
   recnew:()=>recSheet(""),recedit:d=>recSheet(d.id),recmore:()=>{recMore=true;render()},
   recck:(d,el)=>{const x=findOcc(d.id);if(!x)return;if(el.checked)commit([{p:"tx/"+x.id,v:recTx(x.r,x.d)}],`已入帳「${x.r.title||catN(x.r.cat)}」${M(x.r.amt)}`);else{const t=TX.find(t=>t.id===x.id);commit(trashOps("tx/"+x.id,"明細",`${md(t.date)} ${txLabel(t)} ${M(t.amt)}`),"已取消入帳。")}},
-  recadj:d=>{const x=findOcc(d.id);if(!x)return;const D=toDraft(recTx(x.r,x.d)),o={re:()=>txForm(openDlg("改好再入帳"),D,o),edit:1,ok:"入帳",save:async(v,ops)=>{v.rec=x.r.id;const ok=await commit([{p:"tx/"+x.id,v},...ops],saved(v));if(ok)closeDlg();return ok}};o.re()},
+  recadj:d=>{const x=findOcc(d.id);if(!x)return;const D=toDraft(recTx(x.r,x.d)),o={id:x.id,re:()=>txForm(openDlg("改好再入帳"),D,o),edit:1,ok:"入帳",save:async(v,ops)=>{v.rec=x.r.id;const ok=await commit([{p:"tx/"+x.id,v},...ops],saved(v));if(ok)closeDlg();return ok}};o.re()},
   recskip:d=>SKIP.has(d.id)?commit([{p:"skips/"+d.id}],"已恢復。"):commit([{p:"skips/"+d.id,v:{x:1}}],"這次略過。"),
   recall:()=>{const l=recState().due;commit(l.map(x=>({p:"tx/"+x.id,v:recTx(x.r,x.d)})),`已入帳 ${l.length} 筆。`)},
   recnone:()=>{const l=recState().done.filter(x=>!x.skip).map(x=>TX.find(t=>t.id===x.id));commit(l.flatMap(t=>trashOps("tx/"+t.id,"明細",`${md(t.date)} ${txLabel(t)} ${M(t.amt)}`)),`已取消 ${l.length} 筆。`)},
@@ -1344,7 +1401,7 @@ try{await W.init(SEED)}
 catch(e){console.error(e);$("cola").innerHTML='<section class="card"><p class="err">讀不到資料。</p><p class="hint">請把 App 關掉再打開。如果是無痕模式，請改用一般模式打開。</p></section>';return}
 $("cola").innerHTML="";load();quickD.pay=lastPay("out");
 if(hotD&&hotD.q&&typeof hotD.q==="object"&&hotD.q.amt)Object.keys(quickD).forEach(k=>{if(typeof hotD.q[k]===typeof quickD[k])quickD[k]=hotD.q[k]});
-W.on(render);render();
+pxLoad();W.on(render);render();
 window.__ledReady=true;try{parent.__appLedgerHost.ready()}catch(_){}
 chipSync();
 if(hot&&hot.snapshot)hot.snapshot(()=>({q:quickD}));

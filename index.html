@@ -184,9 +184,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <button class="nb t" id="tday">今天</button>
   </div>
   <div class="srch" id="srch" role="search" hidden>
-    <form class="srform" id="srform" autocomplete="off"><input id="srq" type="search" placeholder="搜尋名稱、備註、雜事、紀錄…" aria-label="搜尋行事曆" enterkeyhint="search"><button type="button" class="mb2" id="srclose">關閉</button></form>
+    <form class="srform" id="srform" autocomplete="off"><input id="srq" type="search" placeholder="搜尋名稱、備註、紀錄、圖片…" aria-label="搜尋行事曆" enterkeyhint="search"><button type="button" class="mb2" id="srclose">關閉</button></form>
     <div class="srf"><span class="srl">時間</span><button type="button" class="srchip" data-srw="all">全部</button><button type="button" class="srchip" data-srw="future">今天以後</button><button type="button" class="srchip" data-srw="past">已經過去</button>
-      <label class="chkl"><input type="checkbox" id="srimp">★ 只看超重要</label><label class="chkl"><input type="checkbox" id="srpend">！只看尚未完成</label></div>
+      <label class="chkl"><input type="checkbox" id="srimp">★ 只看超重要</label><label class="chkl"><input type="checkbox" id="srpend">！只看尚未完成</label><label class="chkl"><input type="checkbox" id="srpic">只看圖片和影片</label></div>
     <div class="srf" id="srcats"></div>
     <div class="srf" id="srsrc"></div>
     <div id="srbody" aria-live="polite"></div>
@@ -206,6 +206,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <span data-tx="lg-skip" data-txs><i style="background:repeating-linear-gradient(135deg,var(--other-s) 0 3px,transparent 3px 7px)"></i><span class="tt">斜線＝那天沒參加</span></span>
     <span data-tx="lg-pend" data-txs><i style="outline:2px dashed var(--major-s);outline-offset:-2px"></i><span class="tt">！紅虛框＝尚未完成</span></span>
     <span data-tx="lg-done" data-txs><span class="tt">✓ 做完　○ 還沒做</span></span>
+    <span data-tx="lg-pic" data-txs><svg class="lgpic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.25" y="2.25" width="13.5" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.2" cy="6" r="1.3" fill="currentColor"/><path d="M2 12.2l3.9-3.7 2.3 2.1 2.6-2.8 3.4 3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="tt">＝那天有圖片或影片</span></span>
     <span data-tx="lg-x" data-txs><i class="lgx"></i><span class="tt">＝已過那天＋事情完成</span></span>
     <span class="cds" id="cds" aria-label="倒數計時"></span>
   </div>
@@ -345,8 +346,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     </form>
     <div class="jr">
       <p class="sub" id="jlabel">這天的紀錄</p>
-      <textarea id="jtext" rows="3" maxlength="2000" aria-label="這天的紀錄"></textarea>
-      <div class="jrb"><span class="hint" id="jstat" style="margin:0"></span><button type="button" id="jsave">儲存紀錄</button></div>
+      <div id="jlist"></div>
+      <button type="button" class="mb2 addev" id="jadd" hidden>＋ 再寫一則</button>
+      <div id="jform">
+        <input id="jti" maxlength="60" placeholder="標題（可以不填，會用第一行）" aria-label="紀錄的標題">
+        <textarea id="jtext" rows="3" maxlength="2000" placeholder="寫下這天的紀錄…" aria-label="這天的紀錄"></textarea>
+        <div id="jpics"></div>
+        <div class="jrb"><span class="hint" id="jstat" style="margin:0"></span><span class="jrbs"><button type="button" class="mb2" id="jpicb" data-pic="add" hidden>＋ 圖片</button><button type="button" class="mb2" id="jvidb" data-pic="add" data-vd="1" hidden>＋ 影片</button><button type="button" class="mb2" id="jcan" hidden>取消</button><button type="button" id="jsave">儲存紀錄</button></span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -589,7 +596,7 @@ section.lists.reorder .card>.mvbar{display:flex!important;position:absolute;top:
   <div class="card" id="trcard"><h3 class="hand">最近刪除<span class="prog" id="trn"></span></h3><div id="trash"></div>
     <p class="hint" data-tx="t-tr" data-txs>刪掉的東西會在這裡留 30 天，按「還原」就會放回原本的地方。</p></div>
   <div class="card" id="sycard"><h3 class="hand">雲端同步<span class="prog" id="syst"></span></h3><div id="sybody"></div></div>
-  <div class="card" id="bkcard"><h3 class="hand">備份</h3><p class="hint" data-tx="t-bk" data-txs style="margin-top:0">資料存在這台裝置裡（開了雲端同步的話，電腦和手機會是同一份）。「下載完整備份」會把行事曆和記帳本一起存成一個檔案，建議偶爾下載一份。<br>「合併匯入」：把備份裡新的東西加進來，這台改過或刪過的會保留，適合把 Claude 版的更新搬過來。「用備份取代全部」：整個換成備份的內容（備份裡沒有記帳本的話，記帳本不會動）。</p><div class="bkb"><button type="button" class="mb2" id="bkjson">下載完整備份（.json）</button><button type="button" class="mb2" id="bkmd">下載行事曆文字版（.md）</button><button type="button" class="mb2" id="bkmerge">合併匯入（.json）</button><button type="button" class="mb2" id="bkreplace">用備份取代全部</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p class="hint" id="bkstat"></p></div></section>
+  <div class="card" id="bkcard"><h3 class="hand">備份</h3><p class="hint" data-tx="t-bk" data-txs style="margin-top:0">資料存在這台裝置裡（開了雲端同步的話，電腦和手機會是同一份）。行事曆和記帳本的備份有三種可以選，建議偶爾存一份。<br>「合併匯入」：把備份裡新的東西加進來，這台改過或刪過的會保留，適合把 Claude 版的更新搬過來。「用備份取代全部」：整個換成備份的內容（備份裡沒有記帳本或圖片的話，那部分不會動）。「只有圖片和影片的備份」也是用「合併匯入」放回來。</p><div class="bkl"><div><button type="button" class="mb2" id="bkpics">含圖片和影片的完整備份</button><span class="hint">行事曆、記帳本、所有圖片和影片放在同一個壓縮檔（.zip）。換手機、搬到另一個版本用這個。</span></div><div><button type="button" class="mb2" id="bkzip">只有圖片和影片的備份</button><span class="hint">壓縮檔（.zip），打開就是照片和影片。照月份分資料夾，檔名開頭是日期，例如「2026-12-30 行程 看電影 1.jpg」。</span></div><div><button type="button" class="mb2" id="bkjson">沒有圖片和影片的備份</button><span class="hint">只有行事曆和記帳本（.json），檔案最小，平常存這個就好。</span></div></div><div class="bkb"><button type="button" class="mb2" id="bkmd">下載行事曆文字版（.md）</button><button type="button" class="mb2" id="bkmerge">合併匯入</button><button type="button" class="mb2" id="bkreplace">用備份取代全部</button><input type="file" id="bkfile" accept=".json,application/json,.zip,application/zip" hidden></div><p class="hint" id="bkpicst" hidden></p><p class="hint" id="bkstat"></p><details class="pclr" id="pclr" hidden><summary>清除某幾天的圖片和影片</summary><div id="pclrb"><p class="hint" style="margin-top:0">選日期，或直接勾下面的日子；只清一天的話，選「從哪一天」就好。行程、紀錄和帳都會留著，只清圖片和影片。清掉的會在「最近刪除」放 30 天，可以還原；要早點空出空間，就把「最近刪除」清空，大約兩天後會空出來。</p><div class="pcr"><label>從哪一天<input type="date" id="pcf"></label><label>到哪一天（可不填）<input type="date" id="pct"></label></div><div id="pclist"></div><div class="bkb" id="pcbtn"></div><p class="hint" id="pcst" role="status"></p></div></details></div></section>
 <style>
 /* 朋友行事曆：標題下面的切換鈕、朋友的月曆、放到我的行事曆的朋友的事 */
 .vswr{flex-basis:100%;display:flex;align-items:center;gap:4px;margin:2px 0 0}
@@ -881,6 +888,7 @@ body:not(.pmode) #pview{display:none!important}
         <div class="pfl" data-pf="guess" data-pg="other"><label class="plb" for="pf-guess"><span data-ptx="f:guess">我猜對方在想什麼</span></label><textarea id="pf-guess" rows="2"></textarea></div>
         <div class="pfl" data-pf="after"><label class="plb" for="pf-after"><span data-ptx="f:after">事後回想</span><small>現在怎麼看、下次想怎麼做；可以晚點再補</small></label><textarea id="pf-after" rows="3"></textarea></div>
         <div class="pfl" data-pf="orig"><details class="pog" id="pf-og"><summary><span data-ptx="f:orig">我原本打的版本</span></summary><textarea id="pf-orig" rows="4" aria-label="我原本打的版本"></textarea></details></div>
+        <div class="pfl" id="pf-picw" hidden><span class="plb">圖片和影片<small>可以一次選好幾個，按儲存時一起存</small></span><div id="pf-pics"></div><button type="button" class="pbtn sm" id="pf-picb">＋ 加圖片</button> <button type="button" class="pbtn sm" id="pf-vidb">＋ 加影片</button></div>
         <div class="pfacts"><button class="pbtn pri" type="submit" id="pf-save">儲存紀錄</button><button class="pbtn" type="button" id="pf-cancel" hidden>取消編輯</button><button class="pbtn" type="button" id="pf-clear">清空重寫</button></div>
         <p class="pmsg" id="pf-msg" aria-live="polite"></p>
       </form></div>
@@ -974,14 +982,14 @@ body:not(.pmode) #pview{display:none!important}
   var fromBackup=function(o){
     var N={},put2=function(c,id,d){(N[c]=N[c]||{})[id]=clone(d)};
     ["events","chores","maybe","undated","countdowns","lists","views","blocks","fevents","fcountdowns"].forEach(function(c){(Array.isArray(o[c])?o[c]:[]).forEach(function(x){if(x&&x.id){var d=Object.assign({},x);delete d.id;put2(c,x.id,d)}})});
-    (Array.isArray(o.journal)?o.journal:[]).forEach(function(j){if(j&&j.date)put2("journal",j.date,{date:j.date,text:j.text||""})});
+    (Array.isArray(o.journal)?o.journal:[]).forEach(function(j){if(j&&j.date){var ji=typeof j.id==="string"&&/^\d{4}-\d\d-\d\d(_[A-Za-z0-9]{1,20})?$/.test(j.id)&&j.id.slice(0,10)===j.date?j.id:j.date,jd={date:j.date,text:j.text||""};if(typeof j.title==="string"&&j.title)jd.title=j.title.slice(0,60);put2("journal",ji,jd)}});
     (Array.isArray(o.dayorder)?o.dayorder:[]).forEach(function(j){if(j&&j.date)put2("dayorder",j.date,{date:j.date,ids:Array.isArray(j.ids)?j.ids:[]})});
     (Array.isArray(o.dayx)?o.dayx:[]).forEach(function(j){if(j&&j.date)put2("dayx",j.date,{date:j.date,x:!!j.x})});
     (Array.isArray(o.fdayx)?o.fdayx:[]).forEach(function(j){if(j&&j.date)put2("fdayx",j.date,{date:j.date,x:!!j.x})});
     if(isObj(o.cats))Object.keys(o.cats).forEach(function(k){put2("cats",k,o.cats[k])});
     if(o.settings&&typeof o.settings.title==="string")put2("settings","main",{title:o.settings.title});
     if(o.layout&&Array.isArray(o.layout.cards)){var lc=o.layout.cards.filter(function(x){return typeof x==="string"&&x}).slice(0,80);if(lc.length){var ld={cards:lc};if(isObj(o.layout.hide))ld.hide=o.layout.hide;if(isObj(o.layout.name))ld.name=o.layout.name;if(typeof o.layout.at==="string"&&o.layout.at)ld.at=o.layout.at;put2("settings","layout",ld)}}
-    if(isObj(o.prefs)){var pf={};if(typeof o.prefs.dayStart==="number"&&o.prefs.dayStart>=0&&o.prefs.dayStart<=6)pf.dayStart=Math.round(o.prefs.dayStart);if(o.prefs.weekStart===0||o.prefs.weekStart===1)pf.weekStart=o.prefs.weekStart;var mi=Number(o.prefs.maxItems);if(Number.isInteger(mi)&&mi>=1&&mi<=10)pf.maxItems=mi;["xMark","chNum","jrMark","outMon"].forEach(function(k){if(typeof o.prefs[k]==="boolean")pf[k]=o.prefs[k]});if(Object.keys(pf).length)put2("settings","prefs",pf)}
+    if(isObj(o.prefs)){var pf={};if(typeof o.prefs.dayStart==="number"&&o.prefs.dayStart>=0&&o.prefs.dayStart<=6)pf.dayStart=Math.round(o.prefs.dayStart);if(o.prefs.weekStart===0||o.prefs.weekStart===1)pf.weekStart=o.prefs.weekStart;var mi=Number(o.prefs.maxItems);if(Number.isInteger(mi)&&mi>=1&&mi<=10)pf.maxItems=mi;["xMark","chNum","jrMark","picMark","outMon"].forEach(function(k){if(typeof o.prefs[k]==="boolean")pf[k]=o.prefs[k]});if(Object.keys(pf).length)put2("settings","prefs",pf)}
     if(isObj(o.texts)){var tx={txt:{},off:{}};if(isObj(o.texts.txt))Object.keys(o.texts.txt).forEach(function(k){var v=o.texts.txt[k];if(typeof v==="string"&&v)tx.txt[k]=v.slice(0,200)});if(isObj(o.texts.off))Object.keys(o.texts.off).forEach(function(k){if(o.texts.off[k])tx.off[k]=true});if(Object.keys(tx.txt).length||Object.keys(tx.off).length)put2("settings","texts",tx)}
     /* 朋友行事曆的設定（名稱、類別、區塊、格子） */
     if(isObj(o.friends)){var fo=o.friends,fr={};
@@ -1009,6 +1017,8 @@ body:not(.pmode) #pview{display:none!important}
       ["fhide","fname","cname"].forEach(function(k){if(isObj(po[k]))ps[k]=clone(po[k])});
       if(typeof po.at==="string"&&po.at)ps.at=po.at;
       if(Object.keys(ps).length)put2("settings","plog",ps)}
+    /* 圖片：這裡只放「哪一張屬於誰」；小圖、大圖放在這台的圖片庫（pics.js 的 takeIn） */
+    (Array.isArray(o.pics)?o.pics:[]).forEach(function(x){if(isObj(x)&&typeof x.id==="string"&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id)&&typeof x.of==="string"){var d=Object.assign({},x);delete d.id;delete d.th;delete d.a;if(Array.isArray(d.ps))d.ps=d.ps.filter(isObj).map(function(q){return {s:q.s,b:q.b}});put2("pics",x.id,d)}});
     if(isObj(o.plognotes)&&typeof o.plognotes.text==="string"&&o.plognotes.text)put2("settings","plognotes",{text:o.plognotes.text.slice(0,100000)});
     return N;
   };
@@ -1020,17 +1030,19 @@ body:not(.pmode) #pview{display:none!important}
   var importBackup=function(o,mode){
     var N=fromBackup(o),oS=clone(S),oM=clone(M),oB=clone(B),paths={};
     Object.keys(N).forEach(function(c){Object.keys(N[c]).forEach(function(id){paths[c+"/"+id]=1})});
+    /* 舊的備份沒有圖片這一項：這台的圖片一律不動 */
+    var noP=!Array.isArray(o.pics),skipC=function(c){return c==="trash"||c===LED||(noP&&c==="pics")};
     var r={mode:mode,events:Object.keys(N.events||{}).length,added:0,updated:0,removed:0,kept:0};
     if(mode!=="merge"||isEmpty()){
       var t=tick();
-      Object.keys(S).forEach(function(c){if(c==="trash"||c===LED)return;Object.keys(S[c]).forEach(function(id){var p=c+"/"+id;if(!paths[p]){M[p]={t:t,d:DEV,x:1};r.removed++}})});
-      var tr=S.trash,ld=S[LED];S=clone(N);if(tr)S.trash=tr;if(ld)S[LED]=ld;
+      Object.keys(S).forEach(function(c){if(skipC(c))return;Object.keys(S[c]).forEach(function(id){var p=c+"/"+id;if(!paths[p]){M[p]={t:t,d:DEV,x:1};r.removed++}})});
+      var tr=S.trash,ld=S[LED],kp=noP?S.pics:null;S=clone(N);if(tr)S.trash=tr;if(ld)S[LED]=ld;if(kp)S.pics=kp;
       Object.keys(paths).forEach(function(p){M[p]={t:t,d:DEV,i:1}});
       r.added=Object.keys(paths).length;if(mode==="merge")r.mode="fresh";
     }else{
       var all={};Object.keys(paths).forEach(function(p){all[p]=1});Object.keys(B).forEach(function(p){all[p]=1});
       Object.keys(all).forEach(function(p){
-        var x=split(p),c=x[0],id=x[1];if(c==="trash"||c===LED)return;
+        var x=split(p),c=x[0],id=x[1];if(skipC(c))return;
         var inL=has(c,id),m=M[p],untouched=!m||!!m.i;
         if(paths[p]){
           var nd=N[c][id];
@@ -1040,13 +1052,22 @@ body:not(.pmode) #pview{display:none!important}
         }else if(B[p]&&inL&&untouched){delete S[c][id];M[p]={t:tick(),d:DEV,x:1};r.removed++}
       });
     }
-    B={};Object.keys(paths).forEach(function(p){B[p]=1});
+    B={};Object.keys(paths).forEach(function(p){B[p]=1});if(noP)Object.keys(oB).forEach(function(p){if(p.indexOf("pics/")===0)B[p]=1});
     try{persist()}catch(e){S=oS;M=oM;B=oB;throw e}
     markDirty();emitAll();
     return r;
   };
 
-  var downloads={save:async function(o){var type=/\.json$/i.test(o.filename)?"application/json;charset=utf-8":/\.csv$/i.test(o.filename)?"text/csv;charset=utf-8":"text/markdown;charset=utf-8";var blob=new Blob([o.data],{type:type});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}};
+  /* 放回「只有圖片的備份」：缺的補上（以前刪掉的也會放回來），已經有的不動 */
+  var importPics=function(list){
+    var oS=clone(S.pics),oM=clone(M),n=0;
+    list.forEach(function(x){if(has("pics",x.id))return;col("pics")[x.id]=clone(x.data);M["pics/"+x.id]={t:tick(),d:DEV};n++});
+    if(!n)return 0;
+    try{persist()}catch(e){if(oS)S.pics=oS;else delete S.pics;M=oM;throw e}
+    markDirty();emitAll();return n;
+  };
+
+  var downloads={save:async function(o){var type=/\.json$/i.test(o.filename)?"application/json;charset=utf-8":/\.csv$/i.test(o.filename)?"text/csv;charset=utf-8":/\.jpe?g$/i.test(o.filename)?"image/jpeg":/\.mp4$/i.test(o.filename)?"video/mp4":/\.zip$/i.test(o.filename)?"application/zip":"text/markdown;charset=utf-8";var blob=new Blob([o.data],{type:type});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}};
   window.claude={use:async function(n){return n==="db"?db:(n==="downloads"?downloads:null)}};
 
   /* ---------- 雲端同步：存到自己 GitHub 帳號的私密 Gist，內容先用金鑰加密 ---------- */
@@ -1212,11 +1233,885 @@ body:not(.pmode) #pview{display:none!important}
     syncNow:function(){return sync()},
     overwriteRemote:function(){return sync({force:true})}
   };
-  window.__wenLocal={importBackup:importBackup,isEmpty:isEmpty,hasLedger:hasLedger};
+  window.__wenLocal={importBackup:importBackup,importPics:importPics,isEmpty:isEmpty,hasLedger:hasLedger};
+})();
+</script>
+<style>
+/* 月曆格子裡的名字 */
+.tape.span{position:relative;z-index:1}
+/* 好幾天的行程：名字放在整條的中間 */
+/* 名字會蓋到後面幾天的格子：點它時要算點到那一天，不是第一天 */
+.tape.span,.tape.span b{pointer-events:none}
+.tape.span.clip b{text-align:center;width:calc(var(--w)*(100% + 14px) - 14px)}
+/* 虛線框的（不一定）：中間那幾天不畫直線，才不會切到名字 */
+.tape.tent:not(.r){border-right:0}.tape.tent:not(.l){border-left:0}
+/* 第一天做完了、後面還沒：那一格的底色一樣變淡，名字先不劃掉 */
+.tape.half{background:color-mix(in srgb,var(--tb) 55%,transparent)}.tape.solid.half{background:color-mix(in srgb,var(--ts) 55%,transparent)}
+@media (max-width:600px){
+.tape{padding:0 1px 0 2px;font-size:calc(clamp(10.5px,calc((100vw - 33px)/28 - 1.6px),13px)*var(--fz,1))}
+.tape.l{margin-left:1px}.tape.r{margin-right:1px}
+.tape.pend{padding-left:4px}
+/* 只留完整的字：放不下的字掉到第二行，看不到 */
+.tape:not(.span):not(.pltape){white-space:normal;word-break:break-all;line-break:anywhere;text-overflow:clip}
+.tape.span.clip b{height:20px;white-space:normal;word-break:break-all;line-break:anywhere;text-overflow:clip;width:calc(var(--w)*(100% + 5px) - 5px)}
+}
+/* 一天好幾則紀錄 */
+.jr .evtop{position:relative;margin:-40px 0 6px;pointer-events:none}.jr .evtop button{pointer-events:auto}
+.jr>.sub{min-height:40px;display:flex;align-items:center;margin-bottom:0;padding-right:96px}
+#jlist:empty{display:none}
+#jlist .jrk{color:var(--mute);text-align:center;line-height:1.6}
+#jlist .evs .ev:first-child{border-top:0}
+#jform[hidden],#jadd[hidden]{display:none}
+#jform{margin-top:6px}
+#jti{width:100%;height:44px;margin:0 0 6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:max(16px,calc(16px*var(--fz,1)))}
+.jrb{flex-wrap:wrap}
+.jrbs{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.jpt{font-weight:700;color:var(--ink)}
+/* 月曆格子右上角：有圖片的記號、有紀錄的 ✎ */
+.jm{display:flex;align-items:center;gap:2px}
+.jm svg{display:block;color:var(--ink);width:calc(13px*var(--fz,1));height:calc(13px*var(--fz,1))}
+.lgpic{display:inline-block;vertical-align:-2px;width:15px;height:15px;color:var(--mute)}
+/* 手機的格子窄：兩個記號上下排，才不會擠到日期 */
+@media (max-width:480px){.cell .jm{flex-direction:column;top:4px;right:2px;gap:0;font-size:12px}.cell .jm svg{width:12px;height:12px}}
+/* 項目收放 */
+.evtop{display:flex;justify-content:flex-end;margin:0 0 2px}
+.evh{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:0 6px;min-height:44px;margin:-4px -4px 0;padding:4px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.evh>*{grid-column:1}
+.evh .evc{grid-column:2;grid-row:1/span 3;align-self:center;text-align:center;color:var(--mute);font-size:calc(15px*var(--fz,1));line-height:1}
+.evh .evc::before{content:"▾"}
+.ev.cl .evh .evc::before{content:"▸"}
+.evh .ti{overflow-wrap:anywhere}
+.evs1{font-size:calc(13px*var(--fz,1));color:var(--mute);line-height:1.5}
+.ev:not(.cl) .evs1,.ev.cl .evb,.ev.cl>.ebs,.ev.cl>.mvs{display:none}
+.evn{margin:2px 0 6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
+/* 搜尋圖片 */
+.srpg{padding:8px 0 10px;border-top:1px solid var(--line)}
+.srpg:first-child{border-top:0}
+.srpg .sr{border-top:0;padding:2px}
+.srpg .pics,.srps .pics{margin:4px 0 2px}
+.srps{padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.srps .srsec{margin-top:0}
+.srmore{min-height:40px;margin-top:6px}
+/* 圖片 */
+.pics{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.pth{position:relative;flex:0 0 auto;width:72px;height:72px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pth img{display:block;width:100%;height:100%;object-fit:cover}
+.pth .pno{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:var(--mute);font-size:calc(13px*var(--fz,1))}
+.pth .pvd{position:absolute;left:3px;bottom:3px;max-width:calc(100% - 6px);padding:0 5px;border-radius:6px;background:rgba(0,0,0,.66);color:#fff;font-size:11px;line-height:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pth .pxx{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:15px;line-height:22px;text-align:center}
+.pcx{min-height:36px;margin:4px 0 6px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--major-i);font:inherit;font-size:calc(13px*var(--fz,1));cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pcxs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.pcxs .pcx{margin:0}
+.pcx.get{color:var(--ink)}
+.pcx.arm{background:#c0392b;border-color:#c0392b;color:#fff}
+.pcx:disabled{opacity:.6;cursor:default}
+.pth:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.jrbs{display:flex;gap:8px;align-items:center}
+.jrbs .mb2{height:40px;padding:0 14px;font-size:calc(14px*var(--fz,1));border-radius:10px}
+.jrbs .mb2[hidden],#pf-picw[hidden],#bkpicst[hidden]{display:none!important}
+.pclr{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+.pclr[hidden]{display:none}
+.pclr>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:calc(15px*var(--fz,1));list-style:none}
+.pclr>summary::-webkit-details-marker{display:none}
+.pclr>summary::before{content:"▸";color:var(--mute);font-weight:400}
+.pclr[open]>summary::before{content:"▾"}
+.pcr{display:flex;flex-wrap:wrap;gap:8px 12px;margin:10px 0 0}
+.pcr label{flex:1 1 9.5em;min-width:0;display:grid;gap:4px;font-size:calc(14px*var(--fz,1));color:var(--mute)}
+.pcr input{width:100%;min-width:0;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.pcl{margin:10px 0;max-height:min(420px,60vh);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.pcd{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
+.pcd:first-child{border-top:0}
+.pcd input{width:22px;height:22px;margin:0}
+.pcd b{display:block;font-size:calc(15px*var(--fz,1))}
+.pcd small{color:var(--mute);font-size:calc(13px*var(--fz,1))}
+.pct{display:flex;gap:3px}.pct img{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.pclr .pcgo{height:46px;padding:0 18px;font-size:calc(15px*var(--fz,1));font-weight:700;color:var(--major-i)}
+.pclr .pcgo:disabled{color:var(--mute);opacity:.7;cursor:default}
+.pclr #pcno{height:46px;padding:0 14px;font-size:calc(14px*var(--fz,1))}
+.pclr .pcgo.arm{background:#c0392b;border-color:#c0392b;color:#fff}
+.bkl{display:grid;gap:12px;margin:12px 0}
+.bkl .mb2{height:44px;min-width:11em;padding:0 14px;font-size:calc(15px*var(--fz,1));font-weight:700}
+.bkl .hint{display:block;margin:4px 0 0}
+@media (min-width:700px){.bkl>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}.bkl .hint{margin:0}}
+.pgp{padding:0 0 8px}
+#pf-picb{margin-top:8px}
+@media (max-width:430px){.ev .ebs{gap:5px}.ev .ebs .eb{padding:0 10px}}
+/* 看大圖 */
+.picv{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0b0b0c;color:#fff;overflow:hidden}
+.picv[open]{display:flex;flex-direction:column}
+.picv::backdrop{background:#0b0b0c}
+.pvt{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));z-index:2}
+.pvn{flex:1;font-size:16px;font-variant-numeric:tabular-nums}
+.pvt button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.pvt button.arm{background:#c0392b;border-color:#c0392b}
+.pvt button[hidden],.pva[hidden],.pvm[hidden]{display:none}
+.pvc{margin:0;padding:0 16px 10px;font-size:14px;line-height:1.5;color:#d6d6da;white-space:pre-line;overflow-wrap:anywhere;z-index:2}
+.pvc:empty{display:none}
+.pvb{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+.pvb img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;transition:opacity .15s}
+.pvb img:not([src]){visibility:hidden}
+.pvb img.wait{width:100%;height:100%;opacity:.55}
+.pvb img[hidden],.pvb video[hidden]{display:none}
+.pvb video{width:100%;height:100%;object-fit:contain;background:#0b0b0c}
+.pvs{position:relative;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;z-index:2}
+.pvs[hidden]{display:none}
+.pvq{flex:0 0 auto;margin-right:4px;font-size:14px;color:#d6d6da}
+.pvs button{flex:0 0 auto;min-height:40px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:none;color:#fff;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer}
+.pvs button[aria-current=true]{background:#fff;border-color:#fff;color:#111;font-weight:700}
+.picv.film .pvm{top:calc(150px + env(safe-area-inset-top,0px));bottom:auto}
+.picv.zoom .pvb{display:block;overflow:auto;-webkit-overflow-scrolling:touch}
+.picv.zoom .pvb img{display:block;max-width:none;max-height:none;margin:0 auto;cursor:zoom-out}
+.pva{position:absolute;top:50%;width:48px;height:64px;margin-top:-32px;border:0;border-radius:12px;background:rgba(0,0,0,.42);color:#fff;font-size:30px;line-height:1;cursor:pointer;z-index:2}
+.pva.l{left:8px}.pva.r{right:8px}
+.picv.zoom .pva{display:none}
+.pvm{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:34em;padding:10px 14px;border-radius:10px;background:rgba(0,0,0,.72);font-size:15px;line-height:1.5;text-align:center;z-index:2}
+.picv button:focus-visible{outline:2px solid #7fb0ff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.pvb img{transition:none}}
+/* 一次下載好幾張 */
+.picd{width:min(560px,calc(100vw - 24px));max-height:88vh;max-height:88dvh;padding:0 18px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);overflow:auto}
+.picd::backdrop{background:rgba(0,0,0,.45)}
+.pdh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -18px;padding:14px 10px 10px 18px;background:var(--bg);z-index:1}
+.pdh h3{margin:0;font-size:calc(19px*var(--fz,1))}
+.pdx{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:19px;cursor:pointer}
+.pdc{margin:0 0 12px;color:var(--mute);font-size:calc(14px*var(--fz,1));line-height:1.5;overflow-wrap:anywhere}
+.pdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:46vh;overflow:auto;padding:2px}
+.pdg .pth{width:100%;height:auto;aspect-ratio:1;opacity:.5}
+.pdg .pth[aria-pressed=true]{opacity:1;outline:3px solid var(--focus);outline-offset:-3px}
+.pgc{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--focus);color:#fff;font-size:15px;line-height:24px;text-align:center;display:none}
+.pth[aria-pressed=true] .pgc{display:block}
+.pda{display:flex;align-items:center;gap:12px;margin:12px 0}
+.pdn{color:var(--mute);font-size:calc(14px*var(--fz,1))}
+.picd .pds,.pdb button{min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:calc(15px*var(--fz,1));cursor:pointer}
+.picd .pds{min-height:40px;font-size:calc(14px*var(--fz,1))}
+.picd [hidden]{display:none!important}
+.pdb{display:flex;flex-wrap:wrap;gap:8px}
+.pdb .pri{flex:1 1 13em;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.pdb button:disabled{opacity:.5;cursor:default}
+.pdp{margin:10px 0 0;color:var(--mute);font-size:calc(13px*var(--fz,1));line-height:1.55}
+.pdm{margin:8px 0 0;font-size:calc(14px*var(--fz,1));line-height:1.55;overflow-wrap:anywhere}
+.pdm:empty,.pdp:empty{display:none}
+.picd button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* 影片處理進度 */
+.pbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:90;width:min(420px,calc(100vw - 32px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 10px 12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:calc(14px*var(--fz,1));line-height:1.5}
+.pbar[hidden],.pbar button[hidden]{display:none!important}
+.pbar button{min-height:40px;padding:0 14px;border:1px solid currentColor;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}
+.pbt{min-height:40px;display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.pbl{grid-column:1/-1;height:4px;margin-right:6px;border-radius:2px;background:color-mix(in srgb,currentColor 28%,transparent);overflow:hidden}
+.pbl b{display:block;height:100%;width:0;background:currentColor;transition:width .2s}
+</style>
+<script>
+/* 圖片和影片：每一個是資料庫 pics 集合的一筆 {of 屬於誰, at, n 順序, w, h, b 大小, tk 拍攝時間, dy 哪一天加的（好幾天的活動才有）, th 小圖}，大圖另外存。
+   影片多了 v:"mp4" 和 s 幾秒；th 是影片裡的一個畫面，縮小和轉檔在 video.js（要用到才載入）。
+   一個檔案最多 32 MB，太長的影片分成好幾段存：ps:[{a,s,b}…] 一段一格（只有一段的沒有 ps）。
+   of：ev/行程編號（每週重複的加 @日期）、jr/日期 或 jr/日期_編號（那天的某一則紀錄）、pl/同儕紀錄編號、tx/記帳本編號。
+   存之前先縮小、轉成 JPEG（照片裡的拍攝地點等資訊會一起拿掉，只留下拍攝時間）。 */
+(function(){
+  "use strict";
+  var CLOUD=false,GCK="cae-pic-gc",IDBN="cae-pics";
+  var MAXPX=2.4e6,MAXLONG=5e6,MAXB=620*1024,TH=168,MAXTH=11000,MANY=30,MANYV=5;
+  var P={},THS={},HAVE={},hooks={},A=null,D=null,can=false,busy=false,lastN=0,PREP={},prepN=0,loaded=false,refreshT=0;
+  var isObj=function(v){return !!v&&typeof v==="object"&&!Array.isArray(v)};
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})};
+  var err=function(c){var e=new Error(c);e.code=c;return e};
+  var okTh=function(s){return typeof s==="string"&&s.length<80000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s)};
+  var okD=function(d){return typeof d==="string"&&/^\d{4}-[01]\d-[0-3]\d$/.test(d)};
+  var okTk=function(s){return typeof s==="string"&&/^(19|20)\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d$/.test(s)};
+  var OF=/^(ev|jr|pl|tx)\/[^\/\s"'<>]{1,120}$/,ID=/^[A-Za-z0-9_-]{1,60}$/;
+  var num=function(v){v=Number(v);return isFinite(v)&&v>0?v:0};
+  var okA=function(a){return typeof a==="string"&&/^[A-Za-z0-9_-]{8,80}$/.test(a)?a:""};
+  var norm=function(id,d){
+    if(!isObj(d)||!ID.test(id)||typeof d.of!=="string"||!OF.test(d.of))return null;
+    var ps=d.v==="mp4"&&Array.isArray(d.ps)&&d.ps.length>1&&d.ps.length<=1000&&d.ps.every(function(x){return isObj(x)&&num(x.s)})?d.ps.map(function(x){return {a:okA(x.a),s:num(x.s),b:num(x.b)}}):null;
+    return {id:id,ps:ps,of:d.of,at:typeof d.at==="string"?d.at:"",n:num(d.n),w:num(d.w),h:num(d.h),b:num(d.b),a:okA(d.a),tk:okTk(d.tk)?d.tk:"",dy:okD(d.dy)?d.dy:"",th:okTh(d.th)?d.th:"",v:d.v==="mp4"?"mp4":"",s:d.v==="mp4"?num(d.s):0};
+  };
+  var say=function(m,u){try{if(hooks.say)hooks.say(m,u||null)}catch(_){}};
+  var refresh=function(){clearTimeout(refreshT);refreshT=setTimeout(function(){try{if(hooks.refresh)hooks.refresh()}catch(e){console.error(e)}},30)};
+  var sizeT=function(b){return b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB"};
+
+  /* 幾張圖片、幾部影片：文字都從這裡出來 */
+  var cntN=function(n,v){return [n?n+" 張圖片":"",v?v+" 部影片":""].filter(Boolean).join("、")};
+  var vN=function(l){return l.filter(function(p){return p&&p.v}).length};
+  var cnt=function(l){var v=vN(l);return cntN(l.length-v,v)};
+  var nameT=function(l){var v=vN(l);return !v?"圖片":v===l.length?"影片":"圖片和影片"};
+  var unit=function(l){var v=vN(l);return !v?"張":v===l.length?"部":"個"};
+  var durT=function(s){s=Math.max(0,Math.round(s||0));var h=Math.floor(s/3600),m=Math.floor(s/60)%60;return (h?h+":"+(m<10?"0":""):"")+m+":"+(s%60<10?"0":"")+s%60};
+  var badge=function(x){return x&&x.v?'<span class="pvd" aria-hidden="true">▶︎ '+durT(Math.max(1,x.s))+'</span>':""};
+
+  /* 一部影片的每一段：離線版放在 編號、編號~1、編號~2…；線上版每段是一個檔案 */
+  var nP=function(p){return p.ps?p.ps.length:1},pk=function(id,i){return i?id+"~"+i:id},aOf=function(p,i){return p.ps?p.ps[i].a:p.a};
+  var keysOf=function(id,d){var n=d&&Array.isArray(d.ps)&&d.ps.length>1?d.ps.length:1,o=[];for(var i=0;i<n;i++){var k=CLOUD?(n>1?d.ps[i]&&d.ps[i].a:d&&d.a):pk(id,i);if(k)o.push(k)}if(CLOUD&&d&&d.a&&o.indexOf(d.a)<0)o.push(d.a);return o};
+  var hasAll=function(p){if(!p)return false;for(var i=0;i<nP(p);i++)if(CLOUD?!aOf(p,i):!HAVE[pk(p.id,i)])return false;return true};
+
+  /* ---------- 這台裝置的圖片庫（離線版用） ---------- */
+  var rq=function(r){return new Promise(function(ok,no){r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error||err("idb"))}})};
+  var tx=function(names,mode,f){return new Promise(function(ok,no){
+    var t;try{t=D.transaction(names,mode)}catch(e){no(e);return}
+    var out;t.oncomplete=function(){ok(out)};t.onerror=function(){no(t.error||err("idb"))};t.onabort=function(){no(t.error||err("idb"))};
+    try{out=f(t)}catch(e){try{t.abort()}catch(_){}no(e)}
+  })};
+  var openDB=function(){return new Promise(function(ok,no){
+    var r;try{r=indexedDB.open(IDBN,1)}catch(e){no(e);return}
+    r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains("full"))d.createObjectStore("full");if(!d.objectStoreNames.contains("th"))d.createObjectStore("th")};
+    r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error||err("idb"))};r.onblocked=function(){no(err("idb"))};
+  })};
+  var putLocal=async function(id,full,th){
+    var buf=full?await full.arrayBuffer():null;
+    try{await tx(["full","th"],"readwrite",function(t){if(buf)t.objectStore("full").put({t:full.type||"image/jpeg",d:buf},id);if(th)t.objectStore("th").put(th,id)})}
+    catch(e){throw err(e&&e.name==="QuotaExceededError"?"quota_exceeded":"idb")}
+    if(buf)HAVE[id]=1;if(th)THS[id]=th;
+  };
+  var delLocal=async function(id){try{await tx(["full","th"],"readwrite",function(t){t.objectStore("full").delete(id);t.objectStore("th").delete(id)})}catch(_){}delete HAVE[id];delete THS[id]};
+  var getLocal=async function(id){var t=D.transaction(["full"],"readonly"),v=await rq(t.objectStore("full").get(id));return v&&v.d?new Blob([v.d],{type:v.t||"image/jpeg"}):null};
+
+  /* ---------- 縮小 ---------- */
+  var load=function(file){return new Promise(function(ok,no){
+    var u=URL.createObjectURL(file),i=new Image(),other=async function(){
+      URL.revokeObjectURL(u);
+      try{var b=await createImageBitmap(file);ok({im:b,w:b.width,h:b.height,free:function(){try{b.close()}catch(_){}}})}catch(_){no(err("decode"))}
+    };
+    i.onload=function(){if(!i.naturalWidth||!i.naturalHeight){other();return}ok({im:i,w:i.naturalWidth,h:i.naturalHeight,free:function(){URL.revokeObjectURL(u)}})};
+    i.onerror=other;i.src=u;
+  })};
+  var paint=function(im,w,h,sx,sy,sw,sh){var c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d");if(!g)throw err("decode");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality="high"}catch(_){}g.drawImage(im,sx,sy,sw,sh,0,0,w,h);return c};
+  var toBlob=function(c,q){return new Promise(function(ok,no){c.toBlob(function(b){b&&b.size?ok(b):no(err("decode"))},"image/jpeg",q)})};
+  var shrink=async function(file){
+    var s=await load(file);
+    try{
+      var long=Math.max(s.w,s.h)/Math.min(s.w,s.h)>3,cap=long?MAXLONG:MAXPX,k=Math.min(1,Math.sqrt(cap/(s.w*s.h))),w=Math.max(1,Math.round(s.w*k)),h=Math.max(1,Math.round(s.h*k));
+      var c=paint(s.im,w,h,0,0,s.w,s.h),full=await toBlob(c,.82);
+      if(full.size>MAXB)full=await toBlob(c,.7);if(full.size>MAXB*1.25)full=await toBlob(c,.58);
+      var th=thumbOf(c,w,h);
+      c.width=c.height=0;
+      if(!okTh(th))throw err("decode");
+      return {full:full,th:th,w:w,h:h,b:full.size};
+    }finally{s.free()}
+  };
+
+  /* 照片自己記的拍攝時間（只讀時間，地點不留）；截圖通常沒有 */
+  var takenOf=async function(file){
+    try{
+      var u=new Uint8Array(await file.slice(0,393216).arrayBuffer()),v=new DataView(u.buffer),n=u.length,got="";
+      var tiff=function(o){
+        var le=v.getUint16(o)===0x4949;if(!le&&v.getUint16(o)!==0x4d4d)return "";
+        var g2=function(x){return v.getUint16(x,le)},g4=function(x){return v.getUint32(x,le)};
+        var find=function(ifd,tags){var c=g2(ifd);for(var t=0;t<tags.length;t++)for(var i=0;i<c;i++){var e=ifd+2+i*12;if(g2(e)===tags[t])return e}return 0};
+        var x=find(o+g4(o+4),[0x8769]);if(!x)return "";var d=find(o+g4(x+8),[0x9003,0x9004]);if(!d)return "";
+        var a=o+g4(d+8),r="";for(var i=0;i<19;i++)r+=String.fromCharCode(u[a+i]);return r;
+      };
+      if(u[0]===0xff&&u[1]===0xd8){for(var p=2;p+4<n&&u[p]===0xff&&u[p+1]!==0xda;){var len=v.getUint16(p+2);if(u[p+1]===0xe1&&u[p+4]===0x45&&u[p+5]===0x78&&u[p+6]===0x69&&u[p+7]===0x66){got=tiff(p+10);break}p+=2+len}}
+      else{var t="";for(var q=0;q<n;q+=32768)t+=String.fromCharCode.apply(null,u.subarray(q,q+32768));if(t.indexOf("Exif")>=0||t.indexOf("eXIf")>=0){var m0=/(?:19|20)\d\d:[01]\d:[0-3]\d [0-2]\d:[0-5]\d:[0-5]\d/.exec(t);got=m0?m0[0]:""}}
+      var m=/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/.exec(got);if(!m)return "";
+      var r=m[1]+"-"+m[2]+"-"+m[3]+"T"+m[4]+":"+m[5];return okTk(r)&&Number(m[1])>=1990&&Date.parse(r)<Date.now()+2*864e5?r:"";
+    }catch(_){return ""}
+  };
+
+  /* ---------- 影片：縮小、轉成 MP4 ---------- */
+  var isVid=function(f){return !!f&&typeof f.size==="number"&&f.size>0&&(/^video\//.test(f.type||"")||(!f.type&&/\.(mov|mp4|m4v|webm|mkv)$/i.test(f.name||"")))};
+  var libP=null,needVid=function(){
+    if(window.__vid)return Promise.resolve(window.__vid);
+    if(!libP)libP=new Promise(function(ok,no){
+      var c=document.createElement("script");c.src="video.js";
+      c.onload=function(){if(window.__vid)ok(window.__vid);else{libP=null;no(err("vlib"))}};
+      c.onerror=function(){c.remove();libP=null;no(err("vlib"))};
+      document.head.appendChild(c);
+    });
+    return libP;
+  };
+  var newId=function(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
+  /* 影片要處理一陣子：畫面上放一條進度，可以按停止 */
+  var bar=null,ctl=null;
+  var barShow=function(m,p,stop){
+    if(!bar){
+      bar=document.createElement("div");bar.className="pbar picx";bar.id="pbar";
+      bar.innerHTML='<span class="pbt" role="status"></span><button type="button">停止</button><i class="pbl" aria-hidden="true"><b></b></i>';
+      document.body.appendChild(bar);
+      bar.querySelector("button").addEventListener("click",function(){if(!ctl)return;ctl.off=true;try{if(ctl.stop)ctl.stop()}catch(_){}});
+    }
+    bar.hidden=false;var t=bar.querySelector(".pbt");if(t.textContent!==m)t.textContent=m;
+    bar.querySelector("b").style.width=Math.round((p||0)*100)+"%";bar.querySelector("button").hidden=!stop;
+  };
+  var barHide=function(){if(bar)bar.hidden=true};
+  var thumbOf=function(im,w,h){
+    var side=Math.min(w,h),t=paint(im,TH,TH,Math.round((w-side)/2),Math.round((h-side)/2),side,side),th=t.toDataURL("image/jpeg",.6);
+    if(th.length>MAXTH)th=t.toDataURL("image/jpeg",.42);if(th.length>MAXTH)th=t.toDataURL("image/jpeg",.28);return th;
+  };
+  var film=async function(file,no){
+    var tag="影片處理中"+no,lib,lock=null,my=ctl={off:false,stop:null},id=newId(),ps=[],th="",done=0,stay="，先不要關掉這一頁";
+    var show=function(m){if(!my.off)barShow(tag+" "+Math.floor(done*100)+"%"+(m||"")+stay,done,true)};
+    barShow(tag+"…",0,true);
+    try{
+      try{if(navigator.wakeLock)lock=await navigator.wakeLock.request("screen")}catch(_){}
+      lib=await needVid();if(my.off)throw err("vstop");
+      var r=await lib.convert(file,{ctl:my,left:await room(),on:function(p){done=p;show()},
+        /* 做好一段就先存一段 */
+        part:async function(x,i){
+          if(!i&&x.still){try{var t=thumbOf(x.still,x.still.width,x.still.height);if(okTh(t))th=t}catch(_){}}
+          try{
+            if(CLOUD){show("（上傳中）");ps.push({a:(await up(x.full)).id,s:x.s,b:x.full.size})}
+            else{await putLocal(pk(id,i),x.full,i?"":th);ps.push({s:x.s,b:x.full.size})}
+          }catch(e){try{e.up=1}catch(_){}throw e}
+        }});
+      return {id:id,ps:ps,th:th,w:r.w,h:r.h,b:ps.reduce(function(a,x){return a+x.b},0),v:"mp4",s:r.s,tk:okTk(r.tk)?r.tk:"",mute:r.mute};
+    }catch(e){await undo({id:id,ps:ps});throw e}
+    finally{ctl=null;barHide();try{if(lock)lock.release()}catch(_){}}
+  };
+  /* 沒有用到的影片：把已經存進去的每一段拿掉 */
+  var undo=async function(p){for(var i=0;i<p.ps.length;i++){if(CLOUD){try{await A.delete(p.ps[i].a)}catch(_){}}else await delLocal(pk(p.id,i))}};
+  /* 還剩多少空間；問不到就當作夠 */
+  var room=async function(){try{if(CLOUD){var u=(await A.list()).usage;return Math.max(1,u.maxBytes-u.bytes)}var e=await navigator.storage.estimate();return e.quota?Math.max(1,(e.quota-e.usage)*.95):0}catch(_){return 0}};
+  /* 影片沒加成的原因 */
+  var whyV=function(e){
+    var c=e&&e.code;if(e&&e.up)return why(e);
+    if(c==="vstop")return "已停止，這部影片沒有加。";
+    if(c==="vroom")return "空間不夠：這部影片縮小後大約要 "+sizeT(e.need)+"，"+(CLOUD?"線上":"這台裝置")+"只剩 "+sizeT(e.left)+"。請先剪短，或刪掉一些圖片和影片、把「最近刪除」清空"+(CLOUD?"（大約兩天後空出來）":"")+"。";
+    if(c==="vbig")return "這台裝置沒辦法把影片縮小，原檔又超過 32 MB；請先剪短，或換一台加。";
+    if(c==="vlib")return "影片功能沒有載入，請確認網路後再試一次。";
+    return "這部影片打不開，沒有加。";
+  };
+
+  /* ---------- 加圖片 ---------- */
+  var isImg=function(f){return !!f&&typeof f.size==="number"&&f.size>0&&(!f.type||/^image\//.test(f.type))};
+  var nextN=function(){lastN=Math.max(lastN+1,Date.now());return lastN};
+  var up=async function(blob){try{return await A.upload(blob)}catch(e){if(e&&e.code==="store_unavailable"){await new Promise(function(r){setTimeout(r,900)});return await A.upload(blob)}throw e}};
+  var store=async function(of,p,day){
+    var id=p.v?p.id:newId(),n=nextN(),d={of:of,at:new Date().toISOString(),n:n,w:p.w,h:p.h,b:p.b};if(p.tk)d.tk=p.tk;if(okD(day))d.dy=day;if(p.v){d.v=p.v;d.s=p.s;if(p.ps.length>1)d.ps=p.ps}
+    /* 影片在處理的時候就一段一段存好了，這裡只要記下來 */
+    if(p.v){
+      if(CLOUD){d.a=p.ps[0].a;if(p.th)d.th=p.th}
+      try{await hooks.db().doc("pics/"+id).set(d)}catch(e){await undo(p);throw e}
+      return id;
+    }
+    if(CLOUD){
+      d.a=(await up(p.full)).id;d.th=p.th;
+      try{await hooks.db().doc("pics/"+id).set(d)}catch(e){try{await A.delete(d.a)}catch(_){}throw e}
+    }else{
+      await putLocal(id,p.full,p.th);
+      try{await hooks.db().doc("pics/"+id).set(d)}catch(e){await delLocal(id);throw e}
+    }
+    return id;
+  };
+  var why=function(e){var c=e&&e.code;return c==="quota_or_state"||c==="quota_exceeded"?"圖片和影片的空間滿了，請先刪掉一些，再把「最近刪除」清空。":c==="unsupported_type"?String(e.message||"這種檔案不能放。"):c==="rate_limited"?"加得太快了，等一下再試。":CLOUD?"上傳沒有成功，請確認網路後再試一次。":"沒有存成功，請再試一次。"};
+  var shrinkAll=async function(files,onOne){
+    var r={bad:0,over:0,overV:0,why:[],mute:0},vids=files.filter(isVid),pics=files.filter(function(f){return !isVid(f)}),k=0,q=0;
+    if(pics.length>MANY)r.over=1;if(vids.length>MANYV)r.overV=1;
+    pics=pics.slice(0,MANY);vids=vids.slice(0,MANYV);files=files.filter(function(f){return pics.indexOf(f)>=0||vids.indexOf(f)>=0});
+    for(var i=0;i<files.length;i++){
+      var p=null;
+      if(isVid(files[i])){
+        k++;try{p=await film(files[i],vids.length>1?" "+k+"／"+vids.length:"")}catch(e){r.why.push(whyV(e));if(e&&e.code==="vstop")break;continue}
+        if(p.mute)r.mute++;
+      }else{
+        q++;say(pics.length>1?"圖片處理中 "+q+"／"+pics.length+"…":"圖片處理中…");
+        try{if(!isImg(files[i]))throw err("decode");p=await shrink(files[i]);p.tk=await takenOf(files[i])}catch(_){r.bad++;continue}
+      }
+      await onOne(p);
+    }
+    return r;
+  };
+  var tail=function(r){return (r.bad?"有 "+r.bad+" 個檔案不是圖片或打不開，沒有加。":"")+r.why.filter(function(x,i,a){return a.indexOf(x)===i}).join("")+(r.mute?"有 "+r.mute+" 部影片的聲音讀不到，只存了畫面。":"")+(r.over?"一次最多 "+MANY+" 張，其他的請再加一次。":"")+(r.overV?"影片一次最多 "+MANYV+" 部，其他的請再加一次。":"")};
+  var add=async function(of,files,day){
+    files=[].slice.call(files||[]);if(!files.length||!OF.test(of))return 0;
+    if(!can||!hooks.db||!hooks.db()){say("現在不能加圖片或影片。");return 0}
+    if(busy){say("上一批還在處理，等一下再加。");return 0}
+    busy=true;var ok=0,okV=0,e0=null,r={bad:0,why:[]};
+    try{r=await shrinkAll(files,async function(p){if(e0)return;try{await store(of,p,day);if(p.v)okV++;else ok++}catch(e){e0=e}})}finally{busy=false}
+    say((ok+okV?"加好 "+cntN(ok,okV)+"。":"")+(e0?why(e0):"")+tail(r)||"沒有加到圖片或影片。");
+    return ok+okV;
+  };
+  /* 還沒存檔的表單：先縮好放著，存檔之後再掛上去 */
+  var prep=async function(files){
+    files=[].slice.call(files||[]);var out=[];if(!files.length)return out;
+    if(!can){say("現在不能加圖片或影片。");return out}
+    if(busy){say("上一批還在處理，等一下再加。");return out}
+    busy=true;var r={bad:0,why:[]};
+    try{r=await shrinkAll(files,async function(p){var k="k"+(++prepN);PREP[k]=p;out.push({k:k,th:p.th,v:p.v||"",s:p.s||0})})}finally{busy=false}
+    say((out.length?nameT(out)+"放好了，按儲存就會一起存。":"")+tail(r)||"沒有加到圖片或影片。");
+    return out;
+  };
+  var drop=function(ks){(ks||[]).forEach(function(k){var p=PREP[k];delete PREP[k];if(p&&p.v)undo(p)})};
+  var attach=async function(of,ks){
+    var l=(ks||[]).filter(function(k){return PREP[k]}),ps=l.map(function(k){return PREP[k]}),ok=0,e0=null;if(!l.length||!OF.test(of))return 0;
+    if(!can||!hooks.db||!hooks.db()){say("內容存好了，但是"+nameT(ps)+"沒有存成功。");return 0}
+    for(var i=0;i<l.length;i++){if(l.length>1)say(nameT(ps)+"儲存中 "+(i+1)+"／"+l.length+"…");try{await store(of,PREP[l[i]]);delete PREP[l[i]];ok++}catch(e){e0=e;break}}
+    if(e0)say("內容存好了，但是有 "+cnt(ps.slice(ok))+"沒存到："+why(e0));else say("已儲存，加了 "+cnt(ps)+"。");
+    return ok;
+  };
+
+  /* ---------- 讀取 ---------- */
+  var sortP=function(a,b){return a.n-b.n||(a.id<b.id?-1:1)};
+  var BYOF={};
+  var set=function(docs){
+    P={};BYOF={};(docs||[]).forEach(function(x){var v=norm(x.id,x.data);if(v)P[x.id]=v});
+    Object.keys(P).map(function(k){return P[k]}).sort(sortP).forEach(function(p){(BYOF[p.of]=BYOF[p.of]||[]).push(p)});
+    loaded=true;
+    if(view&&!P[view.id]){var l=vl();if(l.length)show(l[Math.min(view.i,l.length-1)].id);else closeV()}
+    if(gs){if(getList().length)getDraw();else getClose()}
+    try{if(hooks.led)hooks.led()}catch(_){}
+  };
+  var list=function(ofs){var o=Array.isArray(ofs)?ofs:[ofs],out=[];o.forEach(function(k){(BYOF[k]||[]).forEach(function(p){out.push(p)})});return out};
+  var thumb=function(id){var p=P[id];return p&&p.th||THS[id]||""};
+  var partOf=async function(p,i){
+    if(CLOUD){var a=aOf(p,i);if(!a)return null;var r=await fetch("/_blob/"+encodeURIComponent(a));if(!r.ok)throw err("fetch");return await r.blob()}
+    return D?await getLocal(pk(p.id,i)):null;
+  };
+  var blobOf=async function(id){var p=P[id];return p&&hasAll(p)?await partOf(p,0):null};
+/* 好幾天的活動：day 有給的話，只算那一天的圖片 */
+  var only=function(ofs,day){var l=list(ofs);return day?l.filter(function(p){return infoOf(p,null).d===day}):l};
+  /* 搜尋結果：一串編號，看大圖時左右滑就是下一個結果 */
+  var LST=[],tiles=function(ids,from,to){if(from===0)LST=ids.slice();return ids.slice(from,to).map(function(id,k){return P[id]?tile(P[id],from+k,ids.length,[P[id].of],"",1):""}).join("")};
+  var tile=function(p,i,n,ofs,day,ls){var t=thumb(p.id);return '<button type="button" class="pth" data-pic="view" data-id="'+esc(p.id)+'" data-of="'+esc(ofs.join(" "))+'"'+(day?' data-day="'+esc(day)+'"':"")+(ls?' data-ls="1"':"")+' aria-label="'+(p.v?"看影片 ":"看圖片 ")+(i+1)+'（共 '+n+' '+(p.v?"個":"張")+'）">'+(t?'<img src="'+esc(t)+'" alt="" decoding="async">':'<span class="pno" aria-hidden="true">'+(p.v?"影片":"圖片")+'</span>')+badge(p)+'</button>'};
+  /* o.day 只要那一天的；o.clr 後面加「刪除全部圖片」 */
+  var strip=function(ofs,o){
+    o=o||{};ofs=Array.isArray(ofs)?ofs:[ofs];var l=only(ofs,o.day);if(!l.length)return "";
+    var at=' data-of="'+esc(ofs.join(" "))+'"'+(o.day?' data-day="'+esc(o.day)+'"':"");
+    return '<div class="pics">'+l.map(function(p,i){return tile(p,i,l.length,ofs,o.day)}).join("")+'</div>'+(o.clr?'<div class="pcxs"><button type="button" class="pcx get" data-pic="get"'+at+'>下載'+nameT(l)+'</button>'+(can&&hooks.canWrite&&hooks.canWrite()?'<button type="button" class="pcx" data-pic="clr"'+at+'>'+clrT(l)+'</button>':"")+'</div>':"");
+  };
+  var clrT=function(l){var v=vN(l);return l.length<2?(v?"刪除這部影片":"刪除這張圖片"):v&&v<l.length?"刪除全部（"+cnt(l)+"）":"刪除全部 "+cnt(l)};
+  /* 按一次先問，再按一次才刪；刪掉的放「最近刪除」 */
+  var clrAll=async function(b){
+    var ofs=String(b.dataset.of||"").split(" "),day=b.dataset.day||"",l=only(ofs,day),n=l.length;if(!n||!hooks.clear)return;
+    if(b.dataset.arm!=="1"){
+      b.dataset.arm="1";b.classList.add("arm");b.textContent="再按一次，刪除 "+n+" "+unit(l);
+      setTimeout(function(){if(b.isConnected&&b.dataset.arm==="1"){b.dataset.arm="";b.classList.remove("arm");var l2=only(ofs,day);b.textContent=clrT(l2.length?l2:l)}},4500);return;
+    }
+    b.dataset.arm="2";b.disabled=true;b.textContent="刪除中…";
+    await hooks.clear(l.map(function(p){return p.id}),ofs[ofs.length-1],day,"");
+  };
+  var btn=function(of,cls,label,day){return can&&hooks.canWrite&&hooks.canWrite()?["圖片","影片"].map(function(t,i){return '<button class="'+cls+'" type="button" data-pic="add"'+(i?' data-vd="1"':"")+' data-of="'+esc(of)+'"'+(day?' data-day="'+esc(day)+'"':"")+'>'+esc((label||"")+t)+'</button>'}).join(""):""};
+
+  /* ---------- 選檔案 ---------- */
+  var inp=null,inpOf="",inpCb=null,inpDay="";
+  var pick=function(of,cb,day,vd){
+    if(!inp){
+      inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.multiple=true;inp.hidden=true;inp.id="picin";document.body.appendChild(inp);
+      inp.addEventListener("change",function(){var f=[].slice.call(inp.files||[]),o=inpOf,c=inpCb,y=inpDay;inp.value="";if(!f.length)return;if(c)c(f);else add(o,f,y)});
+      inp.addEventListener("cancel",function(e){e.stopPropagation()});
+    }
+    inp.accept=vd?"video/*":"image/*";inpOf=of||"";inpCb=cb||null;inpDay=day||"";inp.value="";inp.click();
+  };
+  document.addEventListener("click",function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest("[data-pic]");if(!b)return;
+    var a=b.dataset.pic;
+    if(a==="view"){ev.preventDefault();open(String(b.dataset.of||"").split(" "),b.dataset.id,null,b.dataset.day,b.dataset.ls==="1"?LST.slice():null)}
+    else if(a==="clr"){ev.preventDefault();clrAll(b)}
+    else if(a==="get"){ev.preventDefault();getOpen(String(b.dataset.of||"").split(" "),b.dataset.day||"",null)}
+    else if(a==="add"){ev.preventDefault();pick(b.dataset.of,null,b.dataset.day,b.dataset.vd==="1")}
+  });
+
+  /* ---------- 看大圖 ---------- */
+  var dlg=null,view=null,url="",tok=0,armT=0,arm=false,nx=null;
+  var $=function(s){return dlg.querySelector(s)};
+  var build=function(){
+    dlg=document.createElement("dialog");dlg.className="picv picx";dlg.id="picv";dlg.setAttribute("aria-label","看圖片和影片");
+    dlg.innerHTML='<div class="pvt"><span class="pvn" role="status"></span><button type="button" data-pv="save">下載</button><button type="button" data-pv="del">刪除</button><button type="button" data-pv="x" aria-label="關閉">✕</button></div><p class="pvc"></p><div class="pvb"><img alt=""><video controls playsinline preload="metadata" hidden></video></div><div class="pvs" hidden><span class="pvq"></span></div><button type="button" class="pva l" data-pv="prev" aria-label="上一張">‹</button><button type="button" class="pva r" data-pv="next" aria-label="下一張">›</button><p class="pvm" role="status" hidden></p>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener("cancel",function(e){e.preventDefault();closeV()});
+    dlg.addEventListener("click",function(e){var b=e.target.closest("[data-pv]");if(!b){if(e.target===$(".pvb")&&!dlg.classList.contains("zoom")&&!moved)closeV();return}act(b.dataset.pv)});
+    dlg.addEventListener("keydown",function(e){if(e.target===$("video"))return;if(e.key==="ArrowLeft"){e.preventDefault();act("prev")}else if(e.key==="ArrowRight"){e.preventDefault();act("next")}});
+    var img=$("img"),box=$(".pvb"),x0=0,y0=0,multi=false,moved=false;
+    img.addEventListener("click",function(e){
+      if(moved){moved=false;return}
+      var z=dlg.classList.contains("zoom"),r=img.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+      if(z){noZoom();return}
+      var w=Math.max(r.width*2.2,Math.min(img.naturalWidth/(window.devicePixelRatio||1),r.width*4));
+      dlg.classList.add("zoom");img.style.width=Math.round(w)+"px";
+      var r2=img.getBoundingClientRect(),b2=box.getBoundingClientRect();box.scrollLeft=fx*r2.width-b2.width/2;box.scrollTop=fy*r2.height-b2.height/2;
+    });
+    box.addEventListener("touchstart",function(e){moved=false;multi=e.touches.length>1||(e.target===$("video")&&e.touches[0].clientY>$("video").getBoundingClientRect().bottom-120);x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+    box.addEventListener("touchmove",function(e){if(e.touches.length>1)multi=true},{passive:true});
+    box.addEventListener("touchend",function(e){
+      if(multi||dlg.classList.contains("zoom")||(window.visualViewport&&visualViewport.scale>1.05))return;
+      var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+      if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){moved=true;act(dx<0?"next":"prev");setTimeout(function(){moved=false},350)}
+    },{passive:true});
+  };
+  var noZoom=function(){dlg.classList.remove("zoom");$("img").style.width=""};
+  var msg=function(m){var p=$(".pvm");p.textContent=m||"";p.hidden=!m};
+  var free=function(){var v=$("video");nx=null;v.onerror=v.onended=v.ontimeupdate=null;$(".pvs").hidden=true;if(v.getAttribute("src")){try{v.pause()}catch(_){}v.removeAttribute("src");try{v.load()}catch(_){}}v.hidden=true;$("img").hidden=false;dlg.classList.remove("film");if(url){URL.revokeObjectURL(url);url=""}};
+  var disarm=function(){arm=false;clearTimeout(armT);var b=$('[data-pv="del"]');b.textContent="刪除";b.classList.remove("arm")};
+  /* 影片：先直接播；播不出來再整個抓下來試一次。分段的影片一段播完接著播下一段，也可以點時間跳過去 */
+  var film1=function(p,my,t){
+    var v=$("video"),n=nP(p),bad=function(){if(my===tok)msg("這部影片在這裡播不出來，可以按「下載」存下來看。")},bx=$(".pvs");
+    dlg.classList.add("film");$("img").hidden=true;v.hidden=false;v.setAttribute("aria-label","影片，"+durT(p.s));if(t)v.poster=t;else v.removeAttribute("poster");
+    bx.hidden=n<2;if(n>1){var at=0;bx.innerHTML='<span class="pvq"></span>'+p.ps.map(function(x,i){var h='<button type="button" data-ps="'+i+'">'+durT(at)+'</button>';at+=x.s;return h}).join("")}
+    var part=function(i,go){
+      var next=nx&&nx.i===i?nx:null;nx=null;v.onerror=v.onended=v.ontimeupdate=null;
+      if(n>1){bx.querySelector(".pvq").textContent="第 "+(i+1)+" 段，共 "+n+" 段";bx.querySelectorAll("button").forEach(function(b,k){if(k===i){b.setAttribute("aria-current","true");try{var c=b.offsetLeft-bx.clientWidth/2+b.offsetWidth/2;bx.scrollLeft=c}catch(_){}}else b.removeAttribute("aria-current")});if(i)v.removeAttribute("poster")}
+      var old=url;url="";
+      var play=function(u,fail){
+        v.onerror=function(){if(my!==tok||!v.getAttribute("src"))return;v.onerror=null;fail()};
+        v.src=u+(go?"":"#t=0.001");if(old){URL.revokeObjectURL(old);old=""}
+        if(go){var q=v.play();if(q&&q.catch)q.catch(function(){})}
+      };
+      var whole=async function(){
+        var b=null;try{b=next?await next.b:await partOf(p,i)}catch(_){}
+        if(my!==tok)return;
+        if(!b){msg(CLOUD?"影片讀不到，請確認網路後再打開一次。":"這台沒有這部影片的檔案。在另一台按「含圖片和影片的完整備份」，再到這裡合併匯入就看得到。");return}
+        url=URL.createObjectURL(b);play(url,bad);
+      };
+      if(n>1&&i<n-1){
+        v.onended=function(){if(my===tok)part(i+1,true)};
+        /* 快播完時先把下一段準備好 */
+        v.ontimeupdate=function(){if(my===tok&&!nx&&v.duration&&v.duration-v.currentTime<15)nx={i:i+1,b:partOf(p,i+1).catch(function(){return null})}};
+      }
+      if(CLOUD&&aOf(p,i)&&!next)play("/_blob/"+encodeURIComponent(aOf(p,i)),whole);else whole();
+    };
+    bx.onclick=function(e){var b=e.target.closest("[data-ps]");if(b&&my===tok)part(Number(b.dataset.ps),true)};
+    part(0,false);
+  };
+  var show=async function(id){
+    var l=vl(),i=l.findIndex(function(p){return p.id===id});if(i<0)i=0;if(!l.length){closeV();return}
+    var p=l[i],my=++tok;view.id=p.id;view.i=i;noZoom();disarm();msg("");
+    $(".pvn").textContent=(i+1)+"／"+l.length;
+    var f0=infoOf(p,view.cap),cp=[dayT(f0.d)+(f0.k?"・"+f0.k:"")+(f0.t?"："+f0.t:"")];if(p.tk)cp.push("拍攝 "+dayT(p.tk.slice(0,10))+" "+p.tk.slice(11));$(".pvc").textContent=cp.filter(Boolean).join("\n");
+    dlg.querySelectorAll(".pva").forEach(function(b){b.hidden=l.length<2});
+    $('[data-pv="del"]').hidden=!(can&&hooks.canWrite&&hooks.canWrite());
+    var img=$("img"),t=thumb(p.id);free();img.onload=img.onerror=null;
+    if(p.v){img.removeAttribute("src");film1(p,my,t);return}
+    img.classList.add("wait");img.alt="圖片 "+(i+1)+"（共 "+l.length+" 張）";
+    if(t)img.src=t;else img.removeAttribute("src");
+    var gone=function(m){if(my!==tok)return;img.classList.remove("wait");msg(m)};
+    var ready=function(s){if(my!==tok)return;img.onload=function(){if(my===tok)img.classList.remove("wait")};img.onerror=function(){gone(CLOUD?"大圖讀不到，請確認網路後再打開一次。":"這張圖片打不開。")};img.src=s};
+    if(CLOUD){if(p.a)ready("/_blob/"+encodeURIComponent(p.a));else gone("這張圖片還沒有大圖。");return}
+    var b=null;try{b=await blobOf(p.id)}catch(_){}
+    if(my!==tok)return;
+    if(b){url=URL.createObjectURL(b);ready(url)}else gone("這台只有小圖。大圖在另一台，用那邊的「含圖片和影片的完整備份」搬過來就看得到。");
+  };
+  var vl=function(){return view.ids?view.ids.map(function(i){return P[i]}).filter(Boolean):only(view.ofs,view.day)};
+  var open=function(ofs,id,cap,day,ids){
+    if(!P[id])return;if(!dlg)build();view={ofs:ofs,ids:ids||null,id:id,i:0,day:okD(day)?day:"",cap:isObj(cap)?{d:okD(cap.d)?cap.d:"",t:String(cap.t||"").slice(0,60)}:null};
+    if(!dlg.open){try{dlg.showModal()}catch(_){dlg.setAttribute("open","")}}
+    show(id);
+  };
+  var closeV=function(){tok++;view=null;if(!dlg)return;disarm();noZoom();free();var im=$("img");im.onload=im.onerror=null;im.removeAttribute("src");try{if(dlg.open)dlg.close()}catch(_){dlg.removeAttribute("open")}};
+/* 這張是哪一天、哪一件事的：d 日期、k 種類、t 名稱、m 時間 */
+  var z2=function(n){return (n<10?"0":"")+n},dayOf=function(t){var d=new Date(t);return isNaN(d)?"":d.getFullYear()+"-"+z2(d.getMonth()+1)+"-"+z2(d.getDate())};
+  var dayT=function(d){if(!okD(d))return "";var a=d.split("-").map(Number);return a[0]+"/"+a[1]+"/"+a[2]+"（"+"日一二三四五六"[new Date(a[0],a[1]-1,a[2]).getDay()]+"）"};
+  var infoOf=function(p,cap,book){
+    var r=null;try{r=hooks.info?hooks.info(p.of,p,book||null):null}catch(_){}
+    r=isObj(r)?r:{};var d=cap&&cap.d||(okD(r.d)?r.d:"")||(p.tk?p.tk.slice(0,10):"")||dayOf(p.n)||"";
+    return {d:d,k:String(r.k||""),t:String(cap&&cap.t||r.t||""),m:/^\d\d:\d\d$/.test(r.m||"")?r.m:""};
+  };
+  var clean=function(t,n){return Array.from(String(t).replace(/[\u0000-\u001f\u007f\/\\:*?"<>|｜#%&{}$!'@+`=.~^,;\[\]]+/g," ").replace(/\s+/g," ").trim()).slice(0,n).join("").trim()};
+  var baseName=function(p,f,i){return [f.d,clean(f.k,8),clean(f.t,24),String(i)].filter(Boolean).join(" ")+(p.tk&&p.tk.slice(0,10)!==f.d?"（拍攝 "+p.tk.slice(0,10)+"）":"")+(p.v?".mp4":".jpg")};
+  /* 第幾張：好幾天的活動，每一天各自從 1 開始 */
+  var orderIn=function(p){var l=BYOF[p.of]||[];if(p.dy){var d=infoOf(p,null).d;l=l.filter(function(x){return infoOf(x,null).d===d})}return l.findIndex(function(x){return x.id===p.id})+1||1};
+  var mimeOf=function(p){return p.v?"video/mp4":"image/jpeg"};
+  /* 把日期寫回照片裡，存到手機的「照片」時才會排在對的那一天 */
+  var dated=async function(blob,p,f){
+    if(p.v)return blob;
+    var u=new Uint8Array(await blob.arrayBuffer());if(!(u[0]===0xff&&u[1]===0xd8)||(u[2]===0xff&&u[3]===0xe1))return u;
+    var t=(p.tk?p.tk.replace("T"," "):f.d+" "+(f.m||"12:00")).replace(/^(\d{4})-(\d\d)-(\d\d)/,"$1:$2:$3")+":"+z2(Math.min(59,orderIn(p)));if(!/^\d{4}:\d\d:\d\d \d\d:\d\d:\d\d$/.test(t))return u;
+    var h=new Uint8Array(86),v=new DataView(h.buffer);v.setUint16(0,0xffe1);v.setUint16(2,84);[0x45,0x78,0x69,0x66,0,0].forEach(function(c,i){h[4+i]=c});
+    var o=10;v.setUint16(o,0x4d4d);v.setUint16(o+2,42);v.setUint32(o+4,8);v.setUint16(o+8,1);v.setUint16(o+10,0x8769);v.setUint16(o+12,4);v.setUint32(o+14,1);v.setUint32(o+18,26);
+    v.setUint16(o+26,2);[0x9003,0x9004].forEach(function(g,i){var e=o+28+i*12;v.setUint16(e,g);v.setUint16(e+2,2);v.setUint32(e+4,20);v.setUint32(e+8,56)});
+    for(var i=0;i<19;i++)h[o+56+i]=t.charCodeAt(i);
+    var r=new Uint8Array(u.length+h.length);r.set(u.subarray(0,2),0);r.set(h,2);r.set(u.subarray(2),2+h.length);return r;
+  };
+  var act=async function(a){
+    if(!view)return;var l=vl(),n=l.length;
+    if(a==="x"){closeV();return}
+    if(a==="prev"||a==="next"){if(n>1)show(l[(view.i+(a==="next"?1:n-1))%n].id);return}
+    var p=P[view.id];if(!p)return;
+    if(a==="save"){
+      msg("準備中…");
+      try{
+        var vw=view,fs=vw.got&&vw.got.id===p.id?vw.got.fs:await filesOf(p,vw.cap,function(i,n){if(view===vw)msg("準備中 "+i+"／"+n+"…")});if(view!==vw||vw.id!==p.id)return;
+        if(!fs){msg(p.v?"這台沒有這部影片的檔案，不能下載。":"這台沒有大圖，不能下載。");return}
+        /* 手機上的離線版：用系統的分享選單，可以直接存到照片 */
+        if(canShare(fs[0])){
+          try{await navigator.share({files:[].concat.apply([],fs)});msg("");return}
+          catch(e){if(e&&e.name==="AbortError"){msg("");return}if(e&&e.name==="NotAllowedError"&&!vw.got){vw.got={id:p.id,fs:fs};msg("準備好了，請再按一次「下載」。");return}}
+        }
+        var dl=await window.claude.use("downloads");if(!dl){msg("這個畫面不能下載。");return}
+        for(var k=0;k<fs.length;k++)await dl.save({filename:fs[k].name,data:fs[k]});msg("已下載。");
+      }catch(e){msg(e&&e.code==="declined"?"取消了下載。":"沒有下載成功，請再試一次。")}
+      return;
+    }
+    if(a==="del"){
+      if(!arm){arm=true;var bt=$('[data-pv="del"]');bt.textContent="再按一次刪除";bt.classList.add("arm");clearTimeout(armT);armT=setTimeout(disarm,4000);return}
+      disarm();var last=n===1;
+      var r=await hooks.remove(p.id,rawOf(p),labelOf(p.of));
+      if(!r){msg("沒有刪除成功，請再試一次。");return}
+      if(!last)msg("已刪除，放在「最近刪除」，可以還原。");
+    }
+  };
+  /* ---------- 一次下載好幾張：先勾要哪幾張（一開始全部勾好） ---------- */
+  var gd=null,gs=null;
+  var G=function(x){return gd.querySelector(x)};
+  var capOf=function(cap){return isObj(cap)?{d:okD(cap.d)?cap.d:"",t:String(cap.t||"").slice(0,60)}:null};
+  var getOpen=function(ofs,day,cap){
+    var l=only(ofs,okD(day)?day:"");if(!l.length)return;
+    if(!gd){
+      gd=document.createElement("dialog");gd.className="picd picx";gd.id="picd";gd.setAttribute("aria-labelledby","picdt");
+      gd.innerHTML='<div class="pdh"><h3 id="picdt"></h3><button type="button" class="pdx" data-pg="x" aria-label="關閉">✕</button></div><p class="pdc"></p><div class="pdg" role="group" aria-label="要下載的圖片和影片"></div><div class="pda"><button type="button" class="pds" data-pg="all"></button><span class="pdn" role="status"></span></div><div class="pdb"><button type="button" class="pri" data-pg="main"></button><button type="button" data-pg="alt"></button></div><p class="pdp"></p><p class="pdm" role="status"></p>';
+      document.body.appendChild(gd);
+      gd.addEventListener("cancel",function(e){e.preventDefault();getClose()});
+      gd.addEventListener("click",function(e){
+        if(e.target===gd){var bx=gd.getBoundingClientRect();if(e.clientX<bx.left||e.clientX>bx.right||e.clientY<bx.top||e.clientY>bx.bottom)getClose();return}
+        var k=e.target.closest("[data-gk]");if(k&&gs&&!gs.busy){var id=k.dataset.gk;if(gs.sel[id])delete gs.sel[id];else gs.sel[id]=1;getMsg("");getDraw();return}
+        var b=e.target.closest("[data-pg]");if(!b||!gs)return;var a=b.dataset.pg;
+        if(a==="x")getClose();
+        else if(gs.busy)return;
+        else if(a==="all"){var L=getList(),full=L.every(function(p){return gs.sel[p.id]});gs.sel={};if(!full)L.forEach(function(p){gs.sel[p.id]=1});getMsg("");getDraw()}
+        else if(a==="main")getRun(b.dataset.how);
+        else if(a==="alt")getRun(b.dataset.how);
+      });
+    }
+    gs={ofs:ofs,day:okD(day)?day:"",cap:capOf(cap),sel:{},files:{},busy:false,k:0};l.forEach(function(p){gs.sel[p.id]=1});
+    G("#picdt").textContent="下載"+nameT(l);getMsg("");getDraw();G(".pdg").scrollTop=0;
+    try{if(!gd.open)gd.showModal()}catch(_){gd.setAttribute("open","")}
+    getPrep(gs);
+  };
+  var getClose=function(){if(gs&&gs.busy&&gs.how==="zip")return;gs=null;if(!gd)return;try{if(gd.open)gd.close()}catch(_){gd.removeAttribute("open")}};
+  var getList=function(){return only(gs.ofs,gs.day)};
+  var getMsg=function(m){G(".pdm").textContent=m||""};
+  /* 一張圖片或一部影片的檔案；分段的影片接回一部，真的接不起來才一段一個檔案 */
+  var segN=function(nm,i,n){return nm.replace(/(\.\w+)$/,"（第 "+(i+1)+" 段，共 "+n+" 段）$1")};
+  var filesOf=async function(p,cap,on){
+    if(!hasAll(p))return null;var inf=infoOf(p,cap),nm=baseName(p,inf,orderIn(p)),mk=function(b,x){return new File([b],x,{type:mimeOf(p)})},n=nP(p);
+    if(n<2){var b=await partOf(p,0);return b?[mk(await dated(b,p,inf),nm)]:null}
+    try{return [mk(await (await needVid()).join(n,function(i){return partOf(p,i)},p.tk||"",on),nm)]}
+    catch(e){if(!e||e.code!=="vjoin")throw e}
+    var o=[];for(var i=0;i<n;i++){var q=await partOf(p,i);if(!q)return null;o.push(mk(q,segN(nm,i,n)))}return o;
+  };
+  /* 先把檔案準備好，按下去就能馬上存（手機的分享選單要在按的當下打開） */
+  var getPrep=async function(my){
+    var L=getList();
+    for(var i=0;i<L.length;i++){
+      if(gs!==my)return;var p=L[i],f=null;
+      /* 線上的影片、分段的影片比較大：按下載的時候才去拿 */
+      if(p.v&&(CLOUD||p.ps)){my.files[p.id]=hasAll(p)?{late:1}:false;getDraw(true);continue}
+      try{f=await filesOf(p,my.cap)}catch(_){f=null}
+      if(gs!==my)return;my.files[p.id]=f||false;getDraw(true);
+    }
+  };
+  var canShare=function(f){try{return !CLOUD&&!!f&&!!navigator.canShare&&matchMedia("(pointer:coarse)").matches&&navigator.canShare({files:[f.late?new File(["x"],"a.mp4",{type:"video/mp4"}):f]})}catch(_){return false}};
+  var getDraw=function(light){
+    var L=getList();if(!L.length){getClose();return}
+    var picked=L.filter(function(p){return gs.sel[p.id]}),n=picked.length,wait=picked.some(function(p){return gs.files[p.id]===undefined}),lost=picked.filter(function(p){return gs.files[p.id]===false}).length,ok=n-lost;
+    var f0=infoOf(L[0],gs.cap),t=[dayT(gs.day||f0.d),(f0.k||"")+(f0.t?"："+f0.t:"")].filter(Boolean).join("・");G(".pdc").textContent=t;
+    if(!light)G(".pdg").innerHTML=L.map(function(p,i){var th=thumb(p.id),on=!!gs.sel[p.id];return '<button type="button" class="pth" data-gk="'+esc(p.id)+'" aria-pressed="'+on+'" aria-label="第 '+(i+1)+(p.v?" 個，影片":" 張")+'">'+(th?'<img src="'+esc(th)+'" alt="">':'<span class="pno" aria-hidden="true">'+(p.v?"影片":"圖片")+'</span>')+badge(p)+'<span class="pgc" aria-hidden="true">✓</span></button>'}).join("");
+    G('[data-pg="all"]').textContent=n===L.length?"全部不選":"全部選";G('[data-pg="all"]').hidden=L.length<2;
+    var U=unit(L),u=unit(picked);G(".pdn").textContent="選了 "+n+" "+U+"，共 "+L.length+" "+U;
+    var m=G('[data-pg="main"]'),a=G('[data-pg="alt"]'),one=picked.map(function(p){return gs.files[p.id]}).filter(Boolean)[0],sh=canShare(Array.isArray(one)?one[0]:one),hint="";
+    if(sh){m.dataset.how="share";m.textContent=wait?"準備中…":"存到照片或分享（"+ok+" "+u+"）";a.dataset.how="zip";a.textContent="存成壓縮檔";hint="按「存到照片或分享」後，iPhone 選「儲存影像」"+(vN(picked)?"（影片是「儲存影片」）":"")+"，就會一起進「照片」。"}
+    else if(n<2){m.dataset.how="each";m.textContent=n&&wait?"準備中…":"下載這 1 "+(n?u:"張")}
+    else{m.dataset.how="zip";m.textContent=wait?"準備中…":"下載 "+ok+" "+u+"（壓縮檔）";a.dataset.how="each";a.textContent=vN(L)?"一個一個存":"一張一張存";hint="壓縮檔：一次存好，打開就是"+(vN(picked)?"照片和影片":"照片")+"。"+(vN(L)?"一個一個":"一張一張")+"存：不用解壓縮，但每"+(vN(L)?"個":"張")+"可能會各問一次。"}
+    if(!n)m.textContent="先選"+nameT(L);
+    a.hidden=n<2;m.disabled=a.disabled=!ok||wait||gs.busy;G(".pdp").textContent=(lost&&!wait?(vN(picked)?"有 "+lost+" 個這裡沒有原檔，沒辦法下載。":"有 "+lost+" 張這裡只有小圖，沒辦法下載。"):"")+(n?hint:"");
+  };
+  var getRun=async function(how){
+    var my=gs;if(!my||my.busy)return;var L=getList().filter(function(p){return my.sel[p.id]&&my.files[p.id]}),n=L.length;if(!n)return;
+    var fs=L.map(function(p){return my.files[p.id]}),done=0,U=unit(L);my.how=how;
+    var real=async function(i){if(!fs[i].late)return fs[i];var f=await filesOf(L[i],my.cap);if(!f)throw err("fetch");return f};
+    if(how==="share"&&fs.some(function(f){return f.late})){
+      my.busy=true;getDraw(true);
+      try{for(var h=0;h<n;h++)if(fs[h].late){getMsg("準備中 "+(h+1)+"／"+n+"…");my.files[L[h].id]=await real(h);if(gs!==my)return}getMsg("準備好了，請再按一次「存到照片或分享」。")}
+      catch(_){if(gs===my)getMsg("沒有準備好，請再試一次。")}finally{my.busy=false;if(gs===my)getDraw(true)}
+      return;
+    }
+    if(how==="share"){
+      try{await navigator.share({files:[].concat.apply([],fs)});if(gs===my)getMsg("好了。")}catch(e){if(gs===my)getMsg(e&&e.name==="AbortError"?"":"這台不能一次分享這麼多，請少選幾"+U+"，或改用「存成壓縮檔」。")}
+      return;
+    }
+    my.busy=true;getDraw(true);
+    try{
+      var dl=await window.claude.use("downloads");if(!dl){getMsg("這個畫面不能下載。");return}
+      if(how==="zip"){
+        getMsg("壓縮中…");var z=zipper(),used={},big=vN(L);
+        for(var i=0;i<n;i++){if(gs!==my)return;if(big)getMsg("壓縮中 "+(i+1)+"／"+n+"…");var fi=await real(i),inf=infoOf(L[i],my.cap),q=inf.d.split("-").map(Number);
+          for(var g=0;g<fi.length;g++){var nm=fi[g].name,k=2;while(used[nm])nm=fi[g].name.replace(/(\.\w+)$/," ("+(k++)+")$1");used[nm]=1;await z.add(nm,fi[g],new Date(q[0],q[1]-1,q[2],12,0,Math.min(59,i)))}}
+        var f0=infoOf(L[0],my.cap),name=[my.day||f0.d,clean(f0.k,8),clean(f0.t,24),n+" "+U].filter(Boolean).join(" ")+".zip";
+        await dl.save({filename:name,data:z.end()});if(gs===my)getMsg("已存好 "+n+" "+U+"："+name);
+      }else{
+        for(var j=0;j<n;j++){
+          if(gs!==my)return;getMsg(n>1?"第 "+(j+1)+" "+U+"，共 "+n+" "+U+"…":"存檔中…");var fj=await real(j);if(gs!==my)return;
+          for(var g2=0;g2<fj.length;g2++)for(var t=0;;t++){try{await dl.save({filename:fj[g2].name,data:fj[g2]});break}catch(e){if(e&&e.code==="rate_limited"&&t<4){await new Promise(function(r){setTimeout(r,1200*(t+1))});continue}throw e}}
+          done++;if(!CLOUD&&j<n-1)await new Promise(function(r){setTimeout(r,350)});
+        }
+        if(gs===my)getMsg("已存好 "+n+" "+U+"。");
+      }
+    }catch(e){if(gs===my){var c=e&&e.code;getMsg((c==="declined"?"取消了。":c==="too_large"?"檔案太大，這個 app 存不了；請少選幾"+U+"，或改用瀏覽器打開。":"沒有存成功，請再試一次。")+(done?"前面 "+done+" "+U+"已經存好。":""))}}
+    finally{my.busy=false;if(gs===my)getDraw(true)}
+  };
+  var rawOf=function(p){var d={of:p.of,at:p.at,n:p.n,w:p.w,h:p.h,b:p.b};if(p.tk)d.tk=p.tk;if(p.dy)d.dy=p.dy;if(CLOUD&&p.a)d.a=p.a;if(CLOUD&&p.th)d.th=p.th;if(p.v){d.v=p.v;d.s=p.s;if(p.ps)d.ps=p.ps.map(function(x){return CLOUD?{a:x.a,s:x.s,b:x.b}:{s:x.s,b:x.b}})}return d};
+  var labelOf=function(of){var s="";try{s=hooks.label?hooks.label(of):""}catch(_){}return s};
+
+  /* ---------- 備份 ---------- */
+  var dump=function(){return Object.keys(P).sort().map(function(id){var d=rawOf(P[id]),t=thumb(id);if(t)d.th=t;d.id=id;return d})};
+  var unURL=function(u){var m=/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+\/=]+)$/.exec(u);if(!m)return null;var s=atob(m[2]),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:m[1]})};
+  /* ---------- 圖片和影片的備份（.zip）：照月份分資料夾，檔名開頭是日期；pictures.json 是放回去時要用的對照表。
+     完整備份也是同一種 .zip，多一個 backup.json（行事曆、記帳本） ---------- */
+  var ZAPP="calendar-and-expenses-pictures",CT=null;
+  var crc32=function(){if(!CT){CT=new Uint32Array(256);for(var i=0;i<256;i++){var c=i;for(var k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;CT[i]=c>>>0}}return CT};
+  var crcOf=async function(b){var T=crc32(),r=0xffffffff;for(var o=0;o<b.size;o+=4194304){var u=new Uint8Array(await b.slice(o,o+4194304).arrayBuffer());for(var j=0;j<u.length;j++)r=T[(r^u[j])&255]^(r>>>8)}return (r^0xffffffff)>>>0};
+  var zipper=function(){
+    var parts=[],cen=[],off=0,n=0,enc=new TextEncoder();
+    return {
+      add:async function(name,x,d){
+        var b=x instanceof Blob?x:new Blob([x]),L=b.size,nb=enc.encode(name),c=await crcOf(b),y=Math.max(1980,d.getFullYear()),dt=((y-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+        var h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,c,true);h.setUint32(18,L,true);h.setUint32(22,L,true);h.setUint16(26,nb.length,true);
+        var e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint16(12,tm,true);e.setUint16(14,dt,true);e.setUint32(16,c,true);e.setUint32(20,L,true);e.setUint32(24,L,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);
+        parts.push(h.buffer,nb,b);cen.push(e.buffer,nb);off+=30+nb.length+L;n++;
+      },
+      end:function(){var cs=0;cen.forEach(function(x){cs+=x.byteLength});var t=new DataView(new ArrayBuffer(22));t.setUint32(0,0x06054b50,true);t.setUint16(8,n,true);t.setUint16(10,n,true);t.setUint32(12,cs,true);t.setUint32(16,off,true);return new Blob(parts.concat(cen,[t.buffer]),{type:"application/zip"})}
+    };
+  };
+  var picsZip=async function(on,base){
+    var book=null;try{if(hooks.book&&Object.keys(BYOF).some(function(k){return k.slice(0,3)==="tx/"}))book=await hooks.book()}catch(_){}
+    var l=Object.keys(P).map(function(id){return {p:P[id],f:infoOf(P[id],null,book)}}).sort(function(a,b){return a.f.d<b.f.d?-1:a.f.d>b.f.d?1:a.f.k<b.f.k?-1:a.f.k>b.f.k?1:sortP(a.p,b.p)});
+    var z=zipper(),ok=0,miss=0,used={},rows=[];
+    if(base)await z.add("backup.json",new TextEncoder().encode(JSON.stringify(base)),new Date());
+    for(var i=0;i<l.length;i++){
+      if(on)on(i+1,l.length);
+      var p=l[i].p,f=l[i].f,n=nP(p),fl=[];
+      try{for(var g=0;g<n;g++){var b=hasAll(p)?await partOf(p,g):null;if(!b)break;fl.push(await dated(b,p,f))}}catch(_){fl=[]}
+      if(fl.length<n){miss++;continue}
+      var k=orderIn(p),nm0=f.d.slice(0,7)+"/"+baseName(p,f,k);while(used[nm0]){k++;nm0=f.d.slice(0,7)+"/"+baseName(p,f,k)}used[nm0]=1;
+      var a=(f.d+"-"+(p.tk&&p.tk.slice(0,10)===f.d?p.tk.slice(11):f.m||"12:00").replace(":","-")).split("-").map(Number),names=[];
+      for(var g3=0;g3<n;g3++){var nm=n>1?segN(nm0,g3,n):nm0;names.push(nm);await z.add(nm,fl[g3],new Date(a[0],a[1]-1,a[2],a[3],a[4],Math.min(59,k)))}
+      var d=rawOf(p),t=thumb(p.id);if(t)d.th=t;d.id=p.id;d.file=names[0];if(n>1)d.files=names;d.date=f.d;d.title=(f.k?f.k+(f.t?"：":""):"")+f.t;rows.push(d);ok++;
+    }
+    await z.add("pictures.json",new TextEncoder().encode(JSON.stringify({app:ZAPP,version:1,exportedAt:new Date().toISOString(),note:"放回圖片和影片時要用這個檔案，請不要刪掉。",pics:rows},null,1)),new Date());
+    return {blob:z.end(),ok:ok,miss:miss};
+  };
+  var readZip=async function(file){
+    var tail=file.slice(Math.max(0,file.size-65600)),t=new DataView(await tail.arrayBuffer()),e=-1;
+    for(var i=t.byteLength-22;i>=0;i--)if(t.getUint32(i,true)===0x06054b50){e=i;break}
+    if(e<0)throw err("format");
+    var n=t.getUint16(e+10,true),cs=t.getUint32(e+12,true),co=t.getUint32(e+16,true),v=new DataView(await file.slice(co,co+cs).arrayBuffer()),m={},o=0,dec=new TextDecoder();
+    for(var k=0;k<n&&o+46<=v.byteLength;k++){
+      if(v.getUint32(o,true)!==0x02014b50)throw err("format");
+      var nl=v.getUint16(o+28,true),x={m:v.getUint16(o+10,true),cs:v.getUint32(o+20,true),us:v.getUint32(o+24,true),o:v.getUint32(o+42,true)};
+      m[dec.decode(new Uint8Array(v.buffer,v.byteOffset+o+46,nl)).normalize("NFC")]=x;o+=46+nl+v.getUint16(o+30,true)+v.getUint16(o+32,true);
+    }
+    return {names:Object.keys(m),get:async function(name){
+      var x=m[String(name).normalize("NFC")];if(!x||x.us>(/\.json$/.test(name)?3e8:4e7))return null;
+      var h=new DataView(await file.slice(x.o,x.o+30).arrayBuffer());if(h.getUint32(0,true)!==0x04034b50)throw err("format");
+      var s0=x.o+30+h.getUint16(26,true)+h.getUint16(28,true),b=file.slice(s0,s0+x.cs);
+      if(x.m===0)return new Uint8Array(await b.arrayBuffer());
+      if(x.m===8&&window.DecompressionStream)return new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+      throw err("format");
+    }};
+  };
+  var kindOf=function(u){return u[0]===0xff&&u[1]===0xd8&&u[2]===0xff?"image/jpeg":u[0]===0x89&&u[1]===0x50&&u[2]===0x4e&&u[3]===0x47?"image/png":u[4]===0x66&&u[5]===0x74&&u[6]===0x79&&u[7]===0x70?"video/mp4":""};
+  var ixOf=function(z,n){return z.names.filter(function(x){return (x===n||x.slice(-n.length-1)==="/"+n)&&!/__MACOSX/.test(x)}).sort(function(a,b){return a.length-b.length})[0]||""};
+  /* 完整備份（.zip）裡的行事曆和記帳本；只有圖片的備份沒有這一份，回傳 null */
+  var zipBase=async function(file){var z=await readZip(file),n=ixOf(z,"backup.json");if(!n)return null;var o=null;try{o=JSON.parse(new TextDecoder().decode(await z.get(n)))}catch(_){}if(!isObj(o))throw err("format");return o};
+  /* 把「只有圖片和影片的備份」放回這台：已經有的不重複放，找不到原本那件事的不放。
+     full：完整備份，行事曆那邊已經先放好了，這裡只補大圖和影片 */
+  var takeZip=async function(file,on,full){
+    if(CLOUD||!D)throw err("idb");
+    var z=await readZip(file),ix=ixOf(z,"pictures.json");if(!ix)throw err("format");
+    var o=null;try{o=JSON.parse(new TextDecoder().decode(await z.get(ix)))}catch(_){}
+    if(!isObj(o)||o.app!==ZAPP||!Array.isArray(o.pics))throw err("format");
+    var pre=ix.slice(0,-13),own=!full&&hooks.owners?await hooks.owners(true):null,r={add:[],full:0,vid:0,had:0,lost:0,bad:0};
+    for(var i=0;i<o.pics.length;i++){
+      if(on)on(i+1,o.pics.length);
+      var x=o.pics[i],v=isObj(x)&&typeof x.id==="string"?norm(x.id,x):null;if(!v){r.bad++;continue}
+      if(full&&!P[v.id])continue;
+      if(P[v.id]&&hasAll(v)){r.had++;continue}
+      if(own&&!own.has(v.of)){r.lost++;continue}
+      var fl=v.ps?(Array.isArray(x.files)&&x.files.length===v.ps.length?x.files:[]):[x.file],t=v.th||THS[v.id]||"",good=fl.length>0;
+      for(var g=0;good&&g<fl.length;g++){
+        if(HAVE[pk(v.id,g)])continue;
+        var u=null;try{u=typeof fl[g]==="string"?await z.get(pre+fl[g]):null}catch(_){}
+        var ty=u?kindOf(u):"";if(!ty||(ty==="video/mp4")!==!!v.v){good=false;break}
+        var b=new Blob([u],{type:ty});if(!t&&!v.v){try{t=(await shrink(b)).th}catch(_){good=false;break}}
+        await putLocal(pk(v.id,g),b,g?"":t);
+      }
+      if(!good){r.bad++;continue}
+      r.full++;if(v.v)r.vid++;if(!P[v.id])r.add.push({id:v.id,data:rawOf(v)});
+    }
+    return r;
+  };
+  /* 匯入備份時，先把小圖、大圖放進這台的圖片庫 */
+  var takeIn=async function(o,on){
+    var r={full:0,th:0};if(CLOUD||!D||!isObj(o)||!Array.isArray(o.pics))return r;
+    var pd=isObj(o.picdata)?o.picdata:{},l=o.pics.filter(function(x){return isObj(x)&&typeof x.id==="string"&&norm(x.id,x)});
+    for(var i=0;i<l.length;i++){
+      var id=l[i].id,b=null;if(on)on(i+1,l.length);
+      if(!HAVE[id]&&typeof pd[id]==="string"){try{b=unURL(pd[id])}catch(_){b=null}}
+      var t=!THS[id]&&okTh(l[i].th)?l[i].th:"";
+      if(b||t){await putLocal(id,b,t);if(b)r.full++;if(t)r.th++}
+    }
+    return r;
+  };
+  var stats=function(){var ids=Object.keys(P),b=0,full=0;ids.forEach(function(k){b+=P[k].b;if(hasAll(P[k]))full++});var l=ids.map(function(k){return P[k]});return {n:ids.length,v:vN(l),b:b,full:full,text:ids.length?cnt(l)+"・約 "+sizeT(b):""}};
+
+  /* ---------- 整理：主人（行程、紀錄、帳）已經不在、也不在「最近刪除」的圖片，兩天後清掉 ---------- */
+  var gc=async function(){
+    if(!can||!loaded||busy||!hooks.owners||navigator.onLine===false)return;
+    var own;try{own=await hooks.owners()}catch(_){return}
+    if(!own)return;
+    var old={};try{old=JSON.parse(localStorage.getItem(GCK)||"{}")||{}}catch(_){return}
+    var now=Date.now(),lost={},GR=2*864e5,due=[],keep={};
+    Object.keys(own.trash||{}).forEach(function(k){keep[k]=own.trash[k]});
+    Object.keys(P).forEach(function(id){if(!own.has(P[id].of))lost["p:"+id]=1});
+    var stored=[];
+    try{if(CLOUD){var ls=await A.list();stored=(ls.assets||[]).map(function(x){return x.id})}else stored=Object.keys(HAVE).concat(Object.keys(THS))}catch(_){return}
+    var used={},hold=function(k){used[k]=1};Object.keys(P).forEach(function(id){keysOf(id,P[id]).forEach(hold)});Object.keys(keep).forEach(function(id){keysOf(id,keep[id]).forEach(hold)});Object.keys(PREP).forEach(function(k){var q=PREP[k];if(q&&q.v)keysOf(q.id,{a:q.ps[0].a,ps:q.ps}).forEach(hold)});
+    stored.forEach(function(k){if(!used[k])lost["b:"+k]=1});
+    var next={};Object.keys(lost).forEach(function(k){var t=typeof old[k]==="number"&&old[k]<=now?old[k]:now;if(now-t>GR)due.push(k);else next[k]=t});
+    try{localStorage.setItem(GCK,JSON.stringify(next))}catch(_){return}
+    for(var i=0;i<due.length;i++){
+      var k=due[i].slice(2);
+      try{
+        if(due[i][0]==="p"){await hooks.db().doc("pics/"+k).delete()}
+        else if(CLOUD)await A.delete(k);else await delLocal(k);
+      }catch(_){}
+    }
+  };
+
+  window.__pic={
+    hook:function(h){Object.keys(h).forEach(function(k){hooks[k]=h[k]})},
+    can:function(){return can&&(!hooks.canWrite||hooks.canWrite())},
+    set:set,list:list,strip:strip,btn:btn,thumb:thumb,badge:badge,cntN:cntN,count:function(ofs){return list(ofs).length},
+    /* 清單上的一行字：「圖片 3 張・影片 1 部」 */
+    tally:function(ofs,day){var l=only(Array.isArray(ofs)?ofs:[ofs],day||""),v=vN(l),n=l.length-v;return [n?"圖片 "+n+" 張":"",v?"影片 "+v+" 部":""].filter(Boolean).join("・")},
+    /* 給一串編號：幾張圖片、幾部影片，叫什麼 */
+    cntOf:function(ids){return cnt(ids.map(function(i){return P[i]}).filter(Boolean))},nameOf:function(x){return nameT(Array.isArray(x)?x.map(function(i){return P[i]}).filter(Boolean):list(x))},
+    /* 有圖片的紀錄（每一則的編號）；某一件事的每一張 */
+    jrIds:function(){return Object.keys(BYOF).filter(function(k){return k.slice(0,3)==="jr/"}).map(function(k){return k.slice(3)})},
+    ids:function(of){return list(of).map(function(p){return p.id})},
+    /* 哪幾天有圖片或影片（記帳本的不算） */
+    daySet:function(){var m=new Set();Object.keys(P).forEach(function(id){if(P[id].of.slice(0,3)!=="tx/"){var d=infoOf(P[id],null).d;if(d)m.add(d)}});return m},
+    tiles:tiles,
+    /* 搜尋用：行事曆這邊的每一個圖片和影片（記帳本的不算）——是誰的、哪一天、哪一天拍的 */
+    all:function(){return Object.keys(P).filter(function(id){return P[id].of.slice(0,3)!=="tx/"}).map(function(id){var p=P[id];return {id:id,of:p.of,d:infoOf(p,null).d,tk:p.tk?p.tk.slice(0,10):"",v:!!p.v,n:p.n}})},
+    clear:async function(of,lab){var l=list(of);return l.length&&hooks.clear?await hooks.clear(l.map(function(p){return p.id}),of,"",String(lab||"").slice(0,60)):0},
+    get:getOpen,
+    add:add,pick:pick,prep:prep,attach:attach,drop:drop,open:open,
+    /* 記帳本那一頁要的：只有記帳本的圖片，附小圖 */
+    forLedger:function(){var out=[];Object.keys(BYOF).forEach(function(k){if(k.slice(0,3)==="tx/")BYOF[k].forEach(function(p){out.push({id:p.id,of:p.of,n:p.n,th:thumb(p.id),v:p.v,s:p.s})})});return out},
+    /* 照日期分組：清除某幾天的圖片時用 */
+    byDay:function(book){var m={};Object.keys(P).forEach(function(id){var f=infoOf(P[id],null,book),x=m[f.d]||(m[f.d]={d:f.d,ids:[],b:0,k:[]});x.ids.push(id);x.b+=P[id].b;if(f.k&&x.k.indexOf(f.k)<0)x.k.push(f.k)});return Object.keys(m).sort().reverse().map(function(d){var x=m[d];x.ids.sort(function(a,b){return sortP(P[a],P[b])});return x})},
+    info:function(id,book){return P[id]?infoOf(P[id],null,book):{d:"",k:"",t:""}},
+    raw:function(id){return P[id]?rawOf(P[id]):null},dayT:dayT,
+    dump:dump,picsZip:picsZip,takeIn:takeIn,takeZip:takeZip,zipBase:zipBase,stats:stats,gc:gc,sizeT:sizeT,
+    hasBytes:function(id){return P[id]?hasAll(P[id]):!CLOUD&&!!HAVE[id]}
+  };
+  (async function(){
+    try{
+      if(CLOUD){A=window.claude&&window.claude.use?await window.claude.use("assets"):null;can=!!A}
+      else{
+        D=await openDB();
+        D.onversionchange=function(){try{D.close()}catch(_){}};
+        var t=D.transaction(["full","th"],"readonly"),ks=t.objectStore("full").getAllKeys(),tk=t.objectStore("th").getAllKeys(),tv=t.objectStore("th").getAll();
+        var a=await Promise.all([rq(ks),rq(tk),rq(tv)]);
+        a[0].forEach(function(k){HAVE[k]=1});a[1].forEach(function(k,i){if(okTh(a[2][i]))THS[k]=a[2][i]});
+        can=true;
+      }
+    }catch(_){can=false}
+    try{if(hooks.led)hooks.led()}catch(_){}
+    refresh();
+    setTimeout(function(){gc()},25000);
+  })();
 })();
 </script>
 <script>
 {
+const PIC=window.__pic;
 const WD="日一二三四五六";
 const pad2=n=>String(n).padStart(2,"0");
 const key=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
@@ -1358,14 +2253,14 @@ let PL=[],PLRAW={},PSET=null,PNOTES="",pmode=false,plSC=null,plSK,plEd=null,plWh
 let db=null,canWrite=true,lastDel=null,tTimer=0;
 const FOLDK="cae-cal-fold";
 let FOLD={};try{FOLD=JSON.parse(localStorage.getItem(FOLDK)||"{}")||{}}catch(_){FOLD={}}
-let BK=[],bkRaw=[],onBlocks=l=>{BK=bkRaw=l},pfN=0,pfQ=Promise.resolve(),pfRaw=null,TEXTS=null,renderBlocks=()=>{},ted=false,CELL={x:1,c:1,j:1,o:1,n:3};
+let BK=[],bkRaw=[],onBlocks=l=>{BK=bkRaw=l},pfN=0,pfQ=Promise.resolve(),pfRaw=null,TEXTS=null,renderBlocks=()=>{},ted=false,CELL={x:1,c:1,j:1,p:1,o:1,n:3};
 /* 可以自己改的字：TXD 記原本的字；改過的存在 settings/texts 的 txt，藏起來的存在 off（每台裝置都一樣） */
 const TXD={};
 const tReg=(k,d,o)=>{if(!TXD[k])TXD[k]={d,...o}},tOff=k=>!!(TEXTS&&TEXTS.off&&TEXTS.off[k]),tStr=k=>{const v=TEXTS&&TEXTS.txt&&TEXTS.txt[k];return typeof v==="string"&&v?v:TXD[k].d};
 const T=(k,d,o)=>{tReg(k,d,o);return tOff(k)&&!ted?"":`<span data-tx="${k}"${tOff(k)?' class="toff"':""}>${esc(tStr(k))}</span>`};
 function applyTexts(){
   document.querySelectorAll("[data-txs]").forEach(el=>{const k=el.dataset.tx,tt=el.querySelector(".tt")||el;tReg(k,tt.textContent.trim());
-    const s=tStr(k),off=tOff(k);if(tt.textContent!==s)tt.textContent=s;el.classList.toggle("toff",off);const hd=(off&&!ted)||(k==="lg-x"&&!CELL.x);if(el.hidden!==hd)el.hidden=hd});
+    const s=tStr(k),off=tOff(k);if(tt.textContent!==s)tt.textContent=s;el.classList.toggle("toff",off);const hd=(off&&!ted)||(k==="lg-x"&&!CELL.x)||(k==="lg-pic"&&!CELL.p);if(el.hidden!==hd)el.hidden=hd});
 }
 /* 字的大小、深淺色：每台裝置各自記住 */
 let UI={};try{UI=JSON.parse(localStorage.getItem("cae-cal-ui")||"{}")||{}}catch(_){UI={}}
@@ -1382,20 +2277,29 @@ const grid=$("grid"),status=$("status");
 const setStatus=t=>{status.textContent=t;status.hidden=!t};
 
 /* 前後月份的日子：lead＝這個月 1 號前面有幾格，tail＝月底後面有幾格 */
+const JPIC=`<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.25" y="2.25" width="13.5" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.2" cy="6" r="1.3" fill="currentColor"/><path d="M2 12.2l3.9-3.7 2.3 2.1 2.6-2.8 3.4 3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+let PDAY=new Set();
+const jmMark=k=>{const j=(JR[k]||plHas(k))&&CELL.j,p=CELL.p&&PDAY.has(k);return j||p?`<span class="jm">${p?`<span title="有圖片或影片" role="img" aria-label="有圖片或影片">${JPIC}</span>`:""}${j?`<span title="有紀錄" role="img" aria-label="有紀錄">✎</span>`:""}</span>`:""};
 const outOK=k=>!!CELL.o&&k>=RANGE_MIN&&k<=RANGE_MAX;
-const clipN=(k,end,cw)=>cw?Math.max(1,Math.min(cw,Math.round((pd(end)-pd(k))/864e5)+1)):0;
 const outLab=dt=>`${dt.getMonth()+1}月${dt.getDate()}日`;
+let SLOT={},FSLOT={};
+const kAdd=(k,n)=>{const d=pd(k);d.setDate(d.getDate()+n);return key(d)};
+const dayRow=(k,L)=>SLOT[k]||(SLOT[k]=doneLast(sortDay((L||CUR).filter(e=>covers(e,k)&&vis(e)),k),k));
+const slotAt=(row,e)=>row.findIndex(x=>x.id===e.id&&x.start===e.start);
+/* 從這天開始，連著幾天都排在第 ix 個；cw 是這一列還剩幾天 */
+const runN=(rowAt,e,end,k,ix,cw)=>{let n=1;while(n<cw){const q=kAdd(k,n);if(q>end||slotAt(rowAt(q),e)!==ix)break;n++}return n};
 function tapes(k,dow,dom,L,cw){
-  const day=doneLast(sortDay((L||CUR).filter(e=>covers(e,k)&&vis(e)),k),k);
+  const rowAt=q=>dayRow(q,L),day=rowAt(k);
   const frl=frMineOn(k),frS0=frl.length?frS():null;
   const MAX=CELL.n,extra=day.length+frl.length-MAX;
-  return day.slice(0,MAX).map(e=>{
+  return day.slice(0,MAX).map((e,ix)=>{
     const star=(isLater(e)?"↪":"")+(isPending(e)?"！":"")+(e.important?"★":"");
-    const lab=`<span class="full">${star}${esc(e.title)}</span><span class="short">${star}${esc(e.short||e.title)}</span>`;
+    const lab=`<span class="full">${star}${esc(e.title)}</span><span class="short">${star.replace("！","!")}${esc(e.short||e.title)}</span>`;
     const ranged=e.end&&e.end!==e.start;
-    const first=!ranged||k===e.start||dow===WEEK_START||dom===1;
-    const cls=["tape",e.kind==="due"?"solid":"",e.important?"imp":"",isPending(e)?"pend":"",e.tentative?"tent":"",isDone(e,k)?"done":"",isLater(e)?"later":"",k===e.start?"l":"",k===endOf(e)?"r":"",went(e,k)?"":"skip",ranged&&first?"span":"",ranged&&first&&cw?"clip":""].join(" ");
-    return `<div class="${cls}" style="${tv(catOf(e))}${ranged&&first&&cw?`;--w:${clipN(k,endOf(e),cw)}`:""}">${first?`<b>${lab}</b>`:"&nbsp;"}</div>`;
+    const first=!ranged||k===e.start||dow===WEEK_START||dom===1||slotAt(rowAt(kAdd(k,-1)),e)!==ix;
+    const run=ranged&&first?runN(rowAt,e,endOf(e),k,ix,cw||1):1,dn=isDone(e,k),half=dn&&run>1&&Array.from({length:run},(_,i)=>kAdd(k,i)).some(q=>went(e,q)&&!isDone(e,q));
+    const cls=["tape",e.kind==="due"?"solid":"",e.important?"imp":"",isPending(e)?"pend":"",e.tentative?"tent":"",half?"half":dn?"done":"",isLater(e)?"later":"",k===e.start?"l":"",k===endOf(e)?"r":"",went(e,k)?"":"skip",ranged&&first?"span clip":""].join(" ");
+    return `<div class="${cls}" style="${tv(catOf(e))}${ranged&&first?`;--w:${run}`:""}">${first?`<b>${lab}</b>`:""}</div>`;
   }).join("")+frl.slice(0,Math.max(0,MAX-day.length)).map(f=>frTape(f,k,dow,dom,true,frS0)).join("")+(extra>0?`<div class="more">+${extra}<span class="full"> 件</span></div>`:"");
 }
 function chMark(k){
@@ -1407,6 +2311,7 @@ function chMark(k){
 }
 
 function renderGrid(){
+  PDAY=CELL.p?PIC.daySet():new Set();SLOT={};
   $("prev").disabled=mIdx(vy,vm)<=MIN_M;
   $("next").disabled=mIdx(vy,vm)>=MAX_M;
   $("mlabel").textContent=vy+" 年 "+(vm+1)+" 月";
@@ -1419,7 +2324,7 @@ function renderGrid(){
     const k=key(dt);if(!outOK(k))return `<div class="cell pad" aria-hidden="true"></div>`;
     const L=yl(dt.getFullYear()),hol=!HID.has("holiday")&&L.some(e=>catOf(e)==="holiday"&&covers(e,k));
     const cls=["cell","out",k===today?"today":"",k===sel?"sel":"",hol?"hol":"",CELL.x&&hasX(k,L)?"xd":"",SHIT.has(k)?"srhit":""].filter(Boolean).join(" ");
-    return `<button class="${cls}" data-k="${k}" aria-label="${outLab(dt)}"><span class="n">${dt.getDate()}</span>${(JR[k]||plHas(k))&&CELL.j?`<span class="jm" title="有紀錄" aria-label="有紀錄">✎</span>`:""}${tapes(k,dt.getDay(),0,L,cw)}${chMark(k)}</button>`;
+    return `<button class="${cls}" data-k="${k}" aria-label="${outLab(dt)}"><span class="n">${dt.getDate()}</span>${jmMark(k)}${tapes(k,dt.getDay(),0,L,cw)}${chMark(k)}</button>`;
   };
   let h="";
   for(let i=0;i<lead;i++)h+=ocell(new Date(vy,vm,1-lead+i),lead-i);
@@ -1427,7 +2332,7 @@ function renderGrid(){
     const dt=new Date(vy,vm,d),k=key(dt),dow=dt.getDay();
     const hol=!HID.has("holiday")&&CUR.some(e=>catOf(e)==="holiday"&&covers(e,k));
     const cls=["cell",k===today?"today":"",k<today?"past":"",k===sel?"sel":"",hol?"hol":"",CELL.x&&hasX(k,CUR)?"xd":"",SHIT.has(k)?"srhit":""].join(" ");
-    h+=`<button class="${cls}" data-k="${k}" aria-label="${vm+1}月${d}日"><span class="n">${d}</span>${(JR[k]||plHas(k))&&CELL.j?`<span class="jm" title="有紀錄" aria-label="有紀錄">✎</span>`:""}${tapes(k,dow,d,CUR,CELL.o&&tail&&d>days+tail-7?days-d+1:0)}${chMark(k)}</button>`;
+    h+=`<button class="${cls}" data-k="${k}" aria-label="${vm+1}月${d}日"><span class="n">${d}</span>${jmMark(k)}${tapes(k,dow,d,CUR,Math.min(days-d+1,7-(lead+d-1)%7))}${chMark(k)}</button>`;
   }
   for(let i=1;i<=tail;i++)h+=ocell(new Date(vy,vm+1,i),tail-i+1);
   grid.innerHTML=h;
@@ -1638,27 +2543,107 @@ ${editing.err?`<p class="err row" role="alert">${esc(editing.err)}</p>`:""}
 <div class="acts row"><button type="button" class="eb" data-act="ef-cancel">取消</button><button type="submit" class="pri">儲存</button></div>
 </form>`;
 }
-let JR={},jdirty=false,jday=null;
-async function saveJ(day,text){
+/* 紀錄：JA 是每一則，JR 是把同一天的合起來（搜尋、備份文字檔、月曆記號用） */
+let JA=[],JR={},jed=null;
+const jrOK=id=>typeof id==="string"&&/^\d{4}-\d\d-\d\d(_[A-Za-z0-9]{1,20})?$/.test(id)&&okDate(id.slice(0,10));
+const jrDay=id=>String(id).slice(0,10);
+const jrGet=id=>JA.find(r=>r.id===id)||null;
+/* 那一天的每一則：有字的，加上只有圖片的 */
+const jrList=k=>{const m={};JA.forEach(r=>{if(r.date===k)m[r.id]=r});PIC.jrIds().forEach(id=>{if(jrDay(id)===k&&!m[id])m[id]={id,date:k,title:"",text:""}});return Object.keys(m).sort().map(i=>m[i])};
+/* 每一則都用自己的編號：線上和離線同一天各寫一則，合併後兩則都在 */
+const jrNewId=k=>k+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* 大標題：有寫標題就用標題，沒寫就用第一行；b 是打開之後要看的內文 */
+const jrHead=r=>{
+  if(r.title)return {t:r.title,b:r.text};
+  const x=String(r.text||"").replace(/^\s+/,""),i=x.indexOf("\n"),a=(i<0?x:x.slice(0,i)).trim();
+  if(!a)return {t:`（只有${PIC.nameOf("jr/"+r.id)}）`,b:""};
+  return a.length<=40?{t:a,b:i<0?"":x.slice(i+1).replace(/^\n+/,"")}:{t:a.slice(0,38)+"…",b:x};
+};
+const jrTitle=r=>jrHead(r).t;
+const jrData=(d,ti,tx)=>({date:d,text:tx,...(ti?{title:ti}:{}),at:new Date().toISOString()});
+function jrSet(docs){
+  JA=docs.filter(r=>jrOK(r.id)&&r.date===jrDay(r.id)&&typeof r.text==="string"&&(r.text||r.title)).map(r=>({id:r.id,date:r.date,text:r.text,title:typeof r.title==="string"?r.title:""})).sort((a,b)=>a.id<b.id?-1:1);
+  JR={};JA.forEach(r=>{const x=[r.title,r.text].filter(Boolean).join("\n");JR[r.date]=JR[r.date]?JR[r.date]+"\n\n"+x:x});
+}
+/* 存好就先更新畫面，不用等資料庫通知 */
+const jrLocal=(id,d)=>{jrSet(JA.filter(r=>r.id!==id).concat(d?[{...d,id}]:[]));renderGrid();renderJMonth()};
+/* 把正在寫的存起來；一次只存一個，按得快也不會亂 */
+let jq=Promise.resolve();
+const jrSave=()=>{const c=jed;if(!c||!c.dirty)return jq;const ti=$("jti").value.trim(),tx=$("jtext").value.trim();c.dirty=false;return jq=jq.then(()=>jrPut(c,ti,tx))};
+async function jrPut(c,ti,tx){
   if(!db||!canWrite)return false;
-  text=String(text||"").trim();const old=JR[day];
-  const ok=await write(()=>text?db.doc("journal/"+day).set({date:day,text,at:new Date().toISOString()}):db.doc("journal/"+day).delete());
-  if(ok&&!text&&old)await toTrash({type:"journal",date:day,text:old,title:`${md(day)} 的紀錄`,label:"紀錄"});
-  if(ok&&day===sel){$("jstat").textContent=text?"已儲存":"已清除"}
-  return ok;
+  const old=jrGet(c.id),st=m=>{if(jed===c)$("jstat").textContent=m};
+  if(!ti&&!tx&&!old){st("");return true}
+  const has=ti||tx,ok=await write(()=>has?db.doc("journal/"+c.id).set(jrData(c.day,ti,tx)):db.doc("journal/"+c.id).delete());
+  if(!ok){c.dirty=true;st("沒有儲存成功，請再按一次");return false}
+  c.saved=true;jrLocal(c.id,has?jrData(c.day,ti,tx):null);if(!has)await toTrash({type:"journal",jid:c.id,date:c.day,text:old.text,...(old.title?{jt:old.title}:{}),title:`${md(c.day)} 的紀錄`,label:"紀錄"});
+  st(has?"已儲存":"已清除");return true;
+}
+/* 打開寫字的地方：id 沒給就是新的一則 */
+function jrOpen(id,focus){
+  if(!canWrite)return;jrSave();
+  const r=id?jrGet(id):null;jed={id:id||jrNewId(sel),day:sel,o:r?{title:r.title,text:r.text}:null,touched:true};
+  $("jti").value=r?r.title:"";$("jtext").value=r?r.text:"";$("jstat").textContent="";loadJ();
+  if(focus){const t=$("jtext");try{t.scrollIntoView({behavior:"smooth",block:"center"})}catch(_){}t.focus({preventScroll:true})}
 }
 function loadJ(){
-  if(jdirty&&jday&&jday!==sel){const prev=jday,txt=$("jtext").value;jdirty=false;saveJ(prev,txt)}
+  if(jed&&jed.day!==sel){jrSave();jed=null}
   {const q=T("d-jr","的紀錄",{f:"藏起「紀錄」這一塊"}),b=document.querySelector(".detail .jr");$("jlabel").innerHTML=`${md(sel)} ${wd(sel)} ${q}`;if(b)b.hidden=tOff("d-jr")&&!ted}
-  if(!jdirty||jday!==sel){$("jtext").value=JR[sel]||"";if(jday!==sel)$("jstat").textContent="";}
-  jday=sel;
+  const all=jrList(sel);
+  /* 這天還沒有紀錄：直接給一個空的可以寫；有了就收起來 */
+  if(jed&&!jed.touched&&!jed.dirty&&all.length)jed=null;
+  if(!jed&&!all.length&&canWrite){jed={id:jrNewId(sel),day:sel,o:null,touched:false};$("jti").value=$("jtext").value="";$("jstat").textContent=""}
+  const rest=all.filter(r=>!jed||r.id!==jed.id);
+  $("jlist").innerHTML=rest.length?(rest.length>1?`<div class="evtop"><button type="button" class="mb2" id="jrall">全部展開</button></div>`:"")+`<div class="evs">${rest.map(jrRow).join("")}</div>`:"";
+  evTopSync();
+  $("jform").hidden=!jed;$("jadd").hidden=!!jed||!canWrite;$("jcan").hidden=!jed||!all.length;
+  if(jed){const o="jr/"+jed.id;$("jpics").innerHTML=PIC.strip(o,{clr:1});[$("jpicb"),$("jvidb")].forEach(b=>{b.hidden=!PIC.can();b.dataset.of=o})}
+}
+function jrRow(r){
+  const h=jrHead(r),of="jr/"+r.id,on=EVO.has(of);
+  return `<div class="ev jrr${on?"":" cl"}" data-jid="${esc(r.id)}"><span class="jrk" aria-hidden="true">✎</span><div>${evHead(of,on,"",`<div class="ti">${esc(h.t)}</div>`,esc([h.b?"有內文":"",PIC.tally(of)].filter(Boolean).join("・")))}<div class="evb">${h.b?`<div class="evn">${esc(h.b)}</div>`:""}${PIC.strip(of,{clr:1})}</div></div>${canWrite?`<div class="ebs"><button class="eb" type="button" data-act="jr-edit" data-id="${esc(r.id)}">編輯</button>${PIC.btn(of,"eb","")}<button class="eb del" type="button" data-act="jr-del" data-id="${esc(r.id)}">刪除</button></div>`:""}</div>`;
+}
+/* 刪掉一則：字和它的圖片一起放進「最近刪除」，按「復原」會一起回來 */
+async function jrDel(id){
+  if(!db||!canWrite)return;
+  const r=jrGet(id),k=jrDay(id),ids=PIC.ids("jr/"+id),what=ids.length?PIC.cntOf(ids):"";if(!r&&!ids.length)return;
+  if(jed&&jed.id===id)jed=null;
+  let ops=[];
+  if(r){
+    if(!(await write(()=>db.doc("journal/"+id).delete())))return;
+    const tid=await toTrash({type:"journal",jid:id,date:k,text:r.text,...(r.title?{jt:r.title}:{}),title:`${md(k)} 的紀錄：${Array.from(jrTitle(r)).slice(0,20).join("")}`,label:"紀錄"});
+    ops=undoOps(tid,[{path:"journal/"+id,data:jrData(k,r.title,r.text)}]).ops;
+  }
+  if(ids.length){const p=await pcMove([{t:`${pcDay(k)} 紀錄的${PIC.nameOf(ids)}`,ids}]);if(p.undo)ops=ops.concat(p.undo.ops)}
+  toast(`已刪除 ${md(k)} 的紀錄${what?`（含 ${what}）`:""}`,{ops});
+}
+function jrShow(id){
+  const h=[...$("jlist").querySelectorAll(".jrr")].find(x=>x.dataset.jid===id);if(!h)return $("jform").hidden?$("jlabel"):$("jtext");
+  evSet(h.querySelector(".evh"),true);evTopSync();return h;
 }
 function renderJMonth(){
   const ms=vy+"-"+pad2(vm+1);
   $("jmh").textContent=secLabel("jmh",(vm+1)+" 月紀錄");
-  const ks=Object.keys(JR).filter(k=>k.slice(0,7)===ms).sort().reverse();
-  $("jmonth").innerHTML=ks.length?ks.map(k=>`<div class="pgr"><button type="button" class="ag pg" data-jgo="${esc(k)}"><div><div class="d">${md(k)}</div><div class="w">${wd(k)}</div></div><div><div class="jp">${esc(JR[k])}</div></div></button>${canWrite?`<button class="x" type="button" data-act="jr-del" data-k="${esc(k)}" aria-label="刪除這天的紀錄">×</button>`:""}</div>`).join(""):`<p class="empty">這個月還沒有紀錄。</p>`;
+  const ks=[...new Set([...JA.map(r=>r.date),...PIC.jrIds().map(jrDay)])].filter(k=>k.slice(0,7)===ms).sort().reverse();
+  $("jmonth").innerHTML=ks.length?ks.map(k=>jrList(k).map((r,i)=>{const h=jrHead(r),of="jr/"+r.id;return `<div class="pgr"><button type="button" class="ag pg" data-jgo="${esc(k)}" data-jid="${esc(r.id)}"><div>${i?"":`<div class="d">${md(k)}</div><div class="w">${wd(k)}</div>`}</div><div><div class="jp"><span class="jpt">${esc(h.t)}</span>${h.b?" "+esc(h.b):""}</div></div></button>${canWrite?`<button class="x" type="button" data-act="jr-del" data-id="${esc(r.id)}" aria-label="刪除這一則紀錄">×</button>`:""}</div>${PIC.count(of)?`<div class="pgp">${PIC.strip(of)}</div>`:""}`}).join("")).join(""):`<p class="empty">這個月還沒有紀錄。</p>`;
 }
+/* 圖片屬於誰：行程用編號（重複的行程每一次分開），改期過的行程把之前那幾次的也一起顯示 */
+const evOf=e=>"ev/"+e.id+(isRec(e)?"@"+(e.origin||e.start):"");
+const evOfs=e=>{const a=[evOf(e)];let x=e,g=0;while(x&&x.laterFrom&&g++<30){const p=x.laterFrom;x=EV.find(y=>y.id===p);a.unshift("ev/"+p)}return a};
+/* 每個項目平常收起來，只看時間和大標題；點標題才看得到備註、圖片和按鈕。打開過的，這次開著這一頁時會記得 */
+const EVO=new Set();
+const evKey=(e,k)=>evOf(e)+"|"+k;
+const evBusy=e=>[editing&&editing.where!=="ag"?editing.id:"",copying&&copying.id,latering&&latering.id,delAsk&&delAsk.id].includes(e.id);
+const evHead=(key,on,tm,ti,sum)=>`<div class="evh" role="button" tabindex="0" aria-expanded="${on}" data-evt="${esc(key)}">${tm}${ti}<div class="evs1">${sum}</div><span class="evc" aria-hidden="true"></span></div>`;
+const evTopSync=()=>[["evall","dinfo"],["jrall","jlist"]].forEach(([i,x])=>{const b=$(i);if(b)b.textContent=[...$(x).querySelectorAll(".evh")].some(h=>h.getAttribute("aria-expanded")!=="true")?"全部展開":"全部收起"});
+const evSet=(h,on)=>{const r=h.closest(".ev");if(on)EVO.add(h.dataset.evt);else EVO.delete(h.dataset.evt);r.classList.toggle("cl",!on);h.setAttribute("aria-expanded",String(on))};
+$("dinfo").addEventListener("click",ev=>{
+  const all=ev.target.closest("#evall");
+  if(all){const a=[...$("dinfo").querySelectorAll(".evh")],on=a.some(h=>h.getAttribute("aria-expanded")!=="true");a.forEach(h=>evSet(h,on));evTopSync();return}
+  const h=ev.target.closest(".evh");if(!h||ev.target.closest(".ted-t"))return;
+  evSet(h,h.getAttribute("aria-expanded")!=="true");evTopSync();
+});
+$("dinfo").addEventListener("keydown",ev=>{const h=ev.target;if(!h||!h.classList||!h.classList.contains("evh")||(ev.key!=="Enter"&&ev.key!==" "))return;ev.preventDefault();evSet(h,h.getAttribute("aria-expanded")!=="true");evTopSync()});
 function renderDetail(){
   const sy=Number(sel.slice(0,4)),L=inst(sy);
   const allDay=L.filter(e=>covers(e,sel)),hidN=allDay.filter(e=>!vis(e)).length;
@@ -1673,8 +2658,9 @@ function renderDetail(){
     const nx=[...L,...inst(sy+1)].filter(e=>e.start>sel).sort((a,b)=>a.start<b.start?-1:1)[0];
     h+=hidN?"":`<p class="empty">這天沒有排定的事。${nx?`下一件：${md(nx.start)} ${wd(nx.start)} ${esc(nx.title)}`:""}</p>`;
   }else{
-    h+=`<div class="evs">`+list.map((e,ix)=>{
-      const dn=isDone(e,sel);
+    h+=(list.length>1?`<div class="evtop"><button type="button" class="mb2" id="evall">全部展開</button></div>`:"")+`<div class="evs">`+list.map((e,ix)=>{
+      const dn=isDone(e,sel),ek=evKey(e,sel),eo=EVO.has(ek)||evBusy(e),pday=isRange(e)?sel:"";
+      const sum=[isPending(e)?"！尚未完成":"",e.important?"★ 超重要":"",tentTxt(e),isLater(e)?`↪ 改到 ${md(e.later.to)}（${wd(e.later.to)}）`:"",okDate(e.by)?`最晚 ${md(e.by)}（${wd(e.by)}）前`:"",e.note?"有備註":"",PIC.tally(evOfs(e),pday)].filter(Boolean).join("・");
       const extra=[isPending(e)?"！尚未完成":"",e.important?"★ 超重要":"",CAT[catOf(e)],tentTxt(e),isRec(e)?recTxt(e)+(e.until?`・到 ${md(e.until)}`:"")+(e.origin&&e.origin!==e.start?`・從 ${md(e.origin)} 移過來`:(e.moved?"・這次有調整":"")):"",
         isRange(e)?`活動期間 ${md(e.start)}–${md(e.end)}`:"",
         isRange(e)&&Array.isArray(e.attend)?(went(e,sel)?"這天有參加":"這天沒參加"):"",
@@ -1682,7 +2668,7 @@ function renderDetail(){
         isLater(e)?`↪ 改到 ${md(e.later.to)}（${wd(e.later.to)}）${e.later.note?"：這次"+e.later.note:""}`:"",
         Array.isArray(e.tries)&&e.tries.length?"之前試過："+e.tries.map(t=>md(t.date)+(t.note?" "+t.note:"")).join("；"):"",
         okDate(e.by)?`最晚 ${md(e.by)}（${wd(e.by)}）前要完成`:"",e.fr===true?"也放在"+frS().name:""].filter(Boolean).join("・");
-      let r=`<div class="ev">${isLater(e)?`<span class="ltmark" role="img" aria-label="已改期" title="已改期">↪</span>`:`<input type="checkbox" data-act="ev-done" data-id="${esc(e.id)}" ${dn?"checked":""} ${canWrite?"":"disabled"} aria-label="完成，加刪除線">`}<div><div class="tm">${dot(catOf(e))}${esc(timeLabel(e))}</div><div class="ti ${dn?"done":""} ${isLater(e)?"later":""}">${esc(e.title)}${e.note?"（"+esc(e.note)+"）":""}</div><div class="prog" style="margin:0">${esc(extra)}</div></div>${canWrite?`<div class="ebs"><button class="eb" type="button" data-act="ev-edit" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}">${editing&&editing.id===e.id&&editing.where!=="ag"?"收起":"編輯"}</button><button class="eb" type="button" data-act="ev-copy" data-id="${esc(e.id)}" data-k="${esc(e.start)}" data-t="${esc(e.time||"")}">${copying&&copying.id===e.id?"收起":"複製"}</button>${!isRec(e)&&!isRange(e)&&!dn&&!isLater(e)?`<button class="eb" type="button" data-act="ev-later" data-id="${esc(e.id)}">${latering&&latering.id===e.id?"收起":"改期"}</button>`:""}<button class="eb del" type="button" data-act="ev-del" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}" data-k="${esc(e.start)}">刪除</button></div>${list.length>1?`<div class="mvs"><button class="eb mv" type="button" data-act="ev-up" data-id="${esc(e.id)}" ${ix===0||isDone(list[ix-1],sel)!==dn||!canSwap(list[ix-1],e)?"disabled":""} aria-label="往上移">↑</button><button class="eb mv" type="button" data-act="ev-down" data-id="${esc(e.id)}" ${ix===list.length-1||isDone(list[ix+1],sel)!==dn||!canSwap(list[ix+1],e)?"disabled":""} aria-label="往下移">↓</button></div>`:""}`:""}</div>`;
+      let r=`<div class="ev${eo?"":" cl"}">${isLater(e)?`<span class="ltmark" role="img" aria-label="已改期" title="已改期">↪</span>`:`<input type="checkbox" data-act="ev-done" data-id="${esc(e.id)}" ${dn?"checked":""} ${canWrite?"":"disabled"} aria-label="完成，加刪除線">`}<div>${evHead(ek,eo,`<div class="tm">${dot(catOf(e))}${esc(timeLabel(e))}</div>`,`<div class="ti ${dn?"done":""} ${isLater(e)?"later":""}">${esc(e.title)}</div>`,esc(sum))}<div class="evb">${e.note?`<div class="evn">${esc(e.note)}</div>`:""}<div class="prog" style="margin:0">${esc(extra)}</div>${PIC.strip(evOfs(e),{clr:1,day:pday})}</div></div>${canWrite?`<div class="ebs"><button class="eb" type="button" data-act="ev-edit" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}">${editing&&editing.id===e.id&&editing.where!=="ag"?"收起":"編輯"}</button><button class="eb" type="button" data-act="ev-copy" data-id="${esc(e.id)}" data-k="${esc(e.start)}" data-t="${esc(e.time||"")}">${copying&&copying.id===e.id?"收起":"複製"}</button>${!isRec(e)&&!isRange(e)&&!dn&&!isLater(e)?`<button class="eb" type="button" data-act="ev-later" data-id="${esc(e.id)}">${latering&&latering.id===e.id?"收起":"改期"}</button>`:""}${PIC.btn(evOf(e),"eb","",isRange(e)?sel:"")}<button class="eb del" type="button" data-act="ev-del" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}" data-k="${esc(e.start)}">刪除</button></div>${list.length>1?`<div class="mvs"><button class="eb mv" type="button" data-act="ev-up" data-id="${esc(e.id)}" ${ix===0||isDone(list[ix-1],sel)!==dn||!canSwap(list[ix-1],e)?"disabled":""} aria-label="往上移">↑</button><button class="eb mv" type="button" data-act="ev-down" data-id="${esc(e.id)}" ${ix===list.length-1||isDone(list[ix+1],sel)!==dn||!canSwap(list[ix+1],e)?"disabled":""} aria-label="往下移">↓</button></div>`:""}`:""}</div>`;
       if(editing&&editing.id===e.id&&editing.where!=="ag")r+=editForm(e);
       if(copying&&copying.id===e.id)r+=copyForm();
       if(latering&&latering.id===e.id)r+=laterForm(e);
@@ -1698,12 +2684,13 @@ function renderDetail(){
   if(chOff){}
   else if(HID.has("chore"))h+=`<p class="sub">${T("d-ch","雜事")}</p><p class="empty">雜事・其他已隱藏。</p>`;
   else h+=`<p class="sub">${T("d-ch","雜事")}</p>`+(chs.length?`<ul class="rows">${rowsHTML(chs,"ch","dt")}</ul>`:`<p class="empty">這天還沒記雜事。</p>`);
-  $("dinfo").innerHTML=h;
+  $("dinfo").innerHTML=h;evTopSync();
   {const dt=document.querySelector(".detail");if(dt)dt.classList.toggle("folded",dF)}
   $("chbtn").textContent=`記到 ${md(sel)}`;
   loadJ();
 }
 
+const picN=o=>PIC.tally(o);
 let agState={},AG_KEYS=[];
 const agKey=e=>isRow(e)?"w:"+e.id:e.id+"|"+e.start;
 function renderAgenda(){
@@ -1722,7 +2709,7 @@ function renderAgenda(){
     const ranged=e.end&&e.end!==e.start;
     const d=ranged?`${md(e.start)}–${pd(e.end).getDate()}`:md(e.start);
     const w=ranged?`${wd(e.start)}–${wd(e.end).slice(1)}`:wd(e.start);
-    const meta=[e.time,e.note,Array.isArray(e.attend)?"有參加 "+e.attend.map(md).join("、"):"",tentTxt(e),isRec(e)?recTxt(e):"",isLater(e)?"↪ 改到 "+md(e.later.to)+(e.later.note?"："+e.later.note:""):"",okDate(e.by)?"最晚 "+md(e.by)+" 前":""].filter(Boolean).map(esc).join("・");
+    const meta=[e.time,e.note,Array.isArray(e.attend)?"有參加 "+e.attend.map(md).join("、"):"",tentTxt(e),isRec(e)?recTxt(e):"",isLater(e)?"↪ 改到 "+md(e.later.to)+(e.later.note?"："+e.later.note:""):"",okDate(e.by)?"最晚 "+md(e.by)+" 前":"",picN(evOfs(e))].filter(Boolean).map(esc).join("・");
     return `<div class="ag ${endOf(e)<today?"past":""}${o?"":" col"}" data-agk="${esc(agKey(e))}" tabindex="0" role="button" aria-expanded="${o}"><div><div class="d">${d}</div><div class="w">${w}</div></div><div><div class="t"${done?' style="text-decoration:line-through;color:var(--mute);font-weight:400"':""}>${car(o)}${dot(catOf(e))}${e.important?"★ ":""}${esc(e.title)}</div>${meta?`<div class="m">${meta}</div>`:""}</div>${canWrite?`<span class="ra"><button class="x" type="button" data-act="ag-edit" data-id="${esc(e.id)}" aria-label="編輯">✎</button><button class="x" type="button" data-act="ag-del" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}" data-k="${esc(e.start)}" aria-label="刪除">×</button></span>`:"<span></span>"}</div>${agEd(e)}`;
   };
   AG_KEYS=[...rec,...list].map(agKey);
@@ -1880,7 +2867,7 @@ function renderCD(){
   }).join("")+(cdEdit==="new"?form(null):(canWrite?`<button class="mb2 cdadd" type="button" data-act="cd-add">＋ 新增倒數</button>`:""));
 }
 
-let SQ={open:false,q:"",when:"all",imp:false,pend:false,cats:new Set(),src:new Set(["ev","ch","jr","ls"])},SHIT=new Set(),SRS=[];
+let SQ={open:false,q:"",when:"all",imp:false,pend:false,pic:false,pmax:60,cats:new Set(),src:new Set(["ev","ch","jr","ls"])},SHIT=new Set(),SRS=[];
 const SRK="cae-cal-recent-search";
 try{const v=JSON.parse(localStorage.getItem(SRK)||"[]");if(Array.isArray(v))SRS=v.filter(x=>typeof x==="string").slice(0,8)}catch(_){}
 const saveRS=q=>{q=String(q||"").trim();if(!q)return;SRS=[q,...SRS.filter(x=>x!==q)].slice(0,8);try{localStorage.setItem(SRK,JSON.stringify(SRS))}catch(_){}};
@@ -1916,14 +2903,42 @@ function srRows(){
     if(Array.isArray(e.prep)&&endOf(e)>=today)e.prep.forEach((st,i)=>{if((e.prepDone||[]).includes(i)||linkOf(e,i))return;R.push({src:"ev",kind:"prep",to:"prep",id:e.id,cat:c,title:String(st),k:"",hay:st+" 建議提早做 "+e.title,meta:`建議提早做・${e.title}前（${md(e.start)}）`,pend:false,done:false,imp:false})});
   }
   for(const c of CH)R.push({src:"ch",id:c.id,cat:"chore",title:c.title,k:c.date,hay:[c.title,c.time,cn("chore"),"雜事"].filter(Boolean).join(" "),meta:["雜事",c.time].filter(Boolean).join("・"),pend:!c.done&&c.date<today,done:!!c.done,imp:false});
-  for(const k of Object.keys(JR))R.push({src:"jr",id:k,cat:"",title:"這天的紀錄",k,hay:JR[k]+" 紀錄",text:JR[k],pend:false,done:false,imp:false});
+  for(const r of JA)R.push({src:"jr",id:r.id,cat:"",title:jrTitle(r),k:r.date,hay:r.title+" "+r.text+" 紀錄",text:jrHead(r).b,pend:false,done:false,imp:false});
   const later=m=>okDate(m.showFrom)&&m.showFrom>today;
   for(const m of MB){if(later(m))continue;const sg=m.by==="claude",lb=sg?"建議提早做・其他建議":"可能要做";R.push({src:"ls",kind:sg?"sug":"mb",to:sg?"maybe-sug":(cv(m.cat)==="fun"?"maybe-fun":"maybe-mine"),id:m.id,cat:cv(m.cat||"chore"),title:m.title,k:"",due:okDate(m.due)?m.due:"",hay:[m.title,lb,cn(m.cat)].join(" "),meta:lb+(okDate(m.due)?`・${md(m.due)} 前`:""),pend:false,done:!!m.done,imp:false})}
   for(const b of BK){const its=(Array.isArray(b.items)?b.items:[]).map(x=>x.x),tx=b.type==="list"?its.join("、"):String(b.text||"");R.push({src:"ls",kind:"bk",to:"blk-"+b.id,id:"blk-"+b.id,cat:"",title:b.title,k:"",hay:[b.title,tx,"自己新增的區塊"].join(" "),meta:tx,pend:false,done:false,imp:false})}
   for(const u of UD)R.push({src:"ls",kind:"ud",to:"undated",id:u.id,cat:cv(u.cat||"chore"),title:u.title,k:"",hay:[u.title,"日期還沒定",cn(u.cat)].join(" "),meta:"日期還沒定",pend:false,done:false,imp:false});
   return R;
 }
-const srActive=()=>srToks(SQ.q).length>0||SQ.imp||SQ.pend||SQ.cats.size>0;
+const srActive=()=>srToks(SQ.q).length>0||SQ.imp||SQ.pend||SQ.pic||SQ.cats.size>0;
+/* 圖片和影片：用它們所屬的行程、紀錄的文字，還有那一天、拍攝日來找；打「影片」「照片」就只找那一種。記帳本的不找 */
+const SRV=["影片","錄影"],SRI=["圖片","照片","相片"];
+function srPics(){
+  const toks=srToks(SQ.q),M={},IY={},out=[];
+  const own=(of,d)=>{
+    const mk=of+"|"+d;if(M[mk])return M[mk];
+    const k=of.slice(0,2),[id,day]=of.slice(3).split("@");let o=null;
+    if(k==="ev"){
+      let e=EV.find(x=>x.id===id);
+      if(e){if(day){const y=Number(day.slice(0,4)),e2=(IY[y]=IY[y]||inst(y)).find(x=>x.id===id&&(x.origin||x.start)===day);if(e2)e=e2}
+        const c=catOf(e);o={src:"ev",id,cat:c,title:e.title||"",imp:!!e.important,pend:isPending(e),hay:[e.title,e.short,e.note,CAT[cv(c)]||"",e.time,e.important?"超重要":"",tentTxt(e)].filter(Boolean).join(" ")}}
+    }else if(k==="jr"){const r=jrGet(id);o={src:"jr",id,cat:"",title:r?jrTitle(r):"這天的紀錄",hay:(r?r.title+" "+r.text:"")+" 紀錄"}}
+    else if(k==="pl"&&PL_ON){const r=PLRAW[id],tb=plS().tab;if(r)o={src:"pl",id,cat:"",title:tb+"｜"+plLabel(plNorm(r,id)),hay:Object.values(r).flat().filter(v=>typeof v==="string").join(" ")+" "+tb+" 紀錄"}}
+    if(o)o.low=(o.hay+" "+wd(d)).toLowerCase();
+    return M[mk]=o||{no:true};
+  };
+  for(const p of PIC.all()){
+    if(!okDate(p.d))continue;
+    if(SQ.when==="future"&&p.d<today||SQ.when==="past"&&p.d>=today)continue;
+    const o=own(p.of,p.d);if(o.no||!SQ.src.has(o.src==="ev"?"ev":"jr"))continue;
+    if(SQ.imp&&!o.imp||SQ.pend&&!o.pend||SQ.cats.size&&(!o.cat||!SQ.cats.has(o.cat)))continue;
+    if(!toks.every(t=>o.low.includes(t)||srDate(t,p.d)||srDate(t,p.tk)||(p.v?SRV:SRI).includes(t)))continue;
+    out.push({p,o});
+  }
+  /* 新的在前面；只看今天以後的話，近的在前面 */
+  const s=SQ.when==="future"?1:-1;
+  return out.sort((a,b)=>a.p.d!==b.p.d?(a.p.d<b.p.d?-s:s):a.p.of!==b.p.of?(a.p.of<b.p.of?-1:1):a.p.n-b.p.n);
+}
 function srRun(){
   const toks=srToks(SQ.q),out=[];
   for(const r0 of srRows()){
@@ -1950,16 +2965,24 @@ function renderSearch(){
   let hits=new Set();
   if(SQ.open){
     p.querySelectorAll("[data-srw]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.srw===SQ.when)));
-    $("srimp").checked=SQ.imp;$("srpend").checked=SQ.pend;
+    $("srimp").checked=SQ.imp;$("srpend").checked=SQ.pend;$("srpic").checked=SQ.pic;
     if($("srq").value!==SQ.q)$("srq").value=SQ.q;
     $("srcats").innerHTML=`<span class="srl">類別</span>`+CATS.map(c=>`<button type="button" class="srchip" data-srcat="${esc(c.key)}" aria-pressed="${SQ.cats.has(c.key)}">${dot(c.key)}${esc(c.name)}</button>`).join("")+(SQ.cats.size?`<button type="button" class="srclr" data-srcatclr="1">清除類別</button>`:"");
     $("srsrc").innerHTML=`<span class="srl">找哪裡</span>`+[["ev","行程"],["ch","雜事"],["jr","紀錄"],["ls","清單"]].map(([k,n])=>`<button type="button" class="srchip" data-srs="${k}" aria-pressed="${SQ.src.has(k)}">${n}</button>`).join("");
     const body=$("srbody");
     if(!srActive()){
       body.innerHTML=(SRS.length?`<div class="srf"><span class="srl">最近搜尋</span>${SRS.map(q=>`<button type="button" class="srchip" data-srq="${esc(q)}">${esc(q)}</button>`).join("")}<button type="button" class="srclr" data-srrcl="1">清除紀錄</button></div>`:"")
-        +`<p class="srhint">可以打名稱、備註裡的字、類別（例如「生日」）、日期（例如「3/20」「4月」「2027」）或星期（例如「週六」）。打好幾個字用空白隔開，會找同時符合的。<br>不打字也可以：勾「★ 只看超重要」「！只看尚未完成」，或點類別，就會全部列出來。</p>`;
+        +`<p class="srhint">可以打名稱、備註裡的字、類別（例如「生日」）、日期（例如「3/20」「4月」「2027」）或星期（例如「週六」）。打好幾個字用空白隔開，會找同時符合的。<br>找圖片和影片：打它那件事的名稱、備註或日期，也可以只打「影片」；勾「只看圖片和影片」就全部列出來。（只看文字和日期，不會辨認照片裡是什麼。）<br>不打字也可以：勾「★ 只看超重要」「！只看尚未完成」，或點類別，就會全部列出來。</p>`;
+    }else if(SQ.pic){
+      const pr=srPics(),ids=pr.map(x=>x.p.id),cy=String(now.getFullYear()),G=[];
+      pr.forEach((x,i)=>{hits.add(x.p.d);const g=G[G.length-1];if(g&&g.of===x.p.of&&g.d===x.p.d)g.n++;else G.push({of:x.p.of,d:x.p.d,o:x.o,at:i,n:1})});
+      const y0=body.querySelector(".srres"),sc=y0?y0.scrollTop:0,lim=SQ.pmax;PIC.tiles(ids,0,0);
+      const grp=g=>{const e=Math.min(g.at+g.n,lim),o=g.o;return `<div class="srpg"><button type="button" class="sr" data-srk="${esc(g.d)}" data-srsrc="${o.src}" data-srto="" data-srid="${esc(o.id)}"><span class="srd"><b>${g.d.slice(0,4)!==cy?g.d.slice(0,4)+"/":""}${md(g.d)}</b><i>${wd(g.d)}</i></span><span class="srm"><span class="srt">${o.cat?dot(o.cat):"✎ "}${srHL(o.title,srToks(SQ.q))}</span><span class="srx">${esc(PIC.cntOf(ids.slice(g.at,g.at+g.n)))}</span></span></button><div class="pics">${PIC.tiles(ids,g.at,e)}</div></div>`};
+      body.innerHTML=`<p class="srcount">${ids.length?`找到 ${PIC.cntOf(ids)}・點小圖看大圖，點上面那一行到那一天`:SQ.q.trim()?"找不到符合的圖片或影片。可以換個字，或把「時間」改成「全部」。":"還沒有圖片或影片。"}</p>`+(ids.length?`<div class="srres">${G.filter(g=>g.at<lim).map(grp).join("")}${ids.length>lim?`<button type="button" class="mb2 srmore" data-srpm="1">再列出 ${Math.min(60,ids.length-lim)} 個（共 ${ids.length} 個）</button>`:""}</div>`:"");
+      const y1=body.querySelector(".srres");if(y1&&sc)y1.scrollTop=sc;
     }else{
-      const toks=srToks(SQ.q),res=srRun();
+      const toks=srToks(SQ.q),res=srRun(),pr=srPics(),pids=pr.map(x=>x.p.id);
+      pr.forEach(x=>hits.add(x.p.d));
       const dated=res.filter(r=>r.k),und=res.filter(r=>!r.k);
       const fut=dated.filter(r=>(r.ke||r.k)>=today).sort((a,b)=>a.k.localeCompare(b.k)||a.title.localeCompare(b.title));
       const past=dated.filter(r=>(r.ke||r.k)<today).sort((a,b)=>b.k.localeCompare(a.k)||a.title.localeCompare(b.title));
@@ -1976,8 +2999,9 @@ function renderSearch(){
       let h="";
       if(SQ.when==="past")h=sec("",past,true);
       else{h=sec(SQ.when==="all"&&past.length?"今天以後":"",fut,true)+(SQ.when==="all"?sec("已經過去",past,true):"")+sec("沒有排日期的",und,false)}
-      const total=res.length;
-      body.innerHTML=`<p class="srcount">${total?`找到 ${total} 筆${total>LIM?`（先列出 ${LIM} 筆，可以再加字縮小範圍）`:""}${hits.size?"・月曆上有結果的日子會變黃":""}`:"找不到符合的內容。可以換個字，或把「時間」改成「全部」。"}</p>`+(total?`<div class="srres">${h}</div>`:"");
+      const total=res.length,PN=8;
+      const ph=pids.length?`<div class="srps"><p class="srsec">圖片和影片：${PIC.cntOf(pids)}</p><div class="pics">${PIC.tiles(pids,0,PN)}</div><button type="button" class="mb2 srmore" data-sronly="1">${pids.length>PN?`看全部 ${pids.length} 個`:"只看圖片和影片"}</button></div>`:"";
+      body.innerHTML=ph+`<p class="srcount">${total?`找到 ${total} 筆${total>LIM?`（先列出 ${LIM} 筆，可以再加字縮小範圍）`:""}${hits.size?"・月曆上有結果的日子會變黃":""}`:pids.length?"其他地方沒有符合的內容。":"找不到符合的內容。可以換個字，或把「時間」改成「全部」。"}</p>`+(total?`<div class="srres">${h}</div>`:"");
     }
   }
   const sig=[...hits].sort().join(",");
@@ -2336,6 +3360,7 @@ ${bkEdit.err?`<p class="err">${esc(bkEdit.err)}</p>`:""}<div class="bkb"><button
       if(a==="cfg-cx"){prefsWrite({xMark:el.checked},el.checked?"過去的日子會打 ╳。":"不再顯示 ╳，手動打的都還記著。");return}
       if(a==="cfg-cc"){prefsWrite({chNum:el.checked},el.checked?"格子裡會顯示雜事的數量。":"格子裡不再顯示雜事的數量。");return}
       if(a==="cfg-co"){prefsWrite({outMon:el.checked},el.checked?"月曆前後會淡淡地顯示上個月、下個月的日子。":"月曆只顯示這個月。");return}
+      if(a==="cfg-cp"){prefsWrite({picMark:el.checked},el.checked?"有圖片或影片的日子會有記號。":"格子裡不再顯示圖片的記號，圖片都還在。");return}
       if(a==="cfg-cj"){prefsWrite({jrMark:el.checked},el.checked?"有寫紀錄的日子會有 ✎。":"格子裡不再顯示 ✎，紀錄都還在。");return}
       if(a==="cfg-cn"){prefsWrite({maxItems:Number(el.value)},`每格最多顯示 ${el.value} 個行程。`);return}
       if(a==="bk-ck"){const b=BK.find(x=>x.id===el.dataset.id),on=el.checked;if(b&&!(await bkPut(b,{items:bkItems(b).map(y=>y.i===el.dataset.v?{...y,d:on?1:0}:y)},on?"已打勾。":"已取消打勾。")))el.checked=!on}
@@ -2355,7 +3380,7 @@ ${bkEdit.err?`<p class="err">${esc(bkEdit.err)}</p>`:""}<div class="bkb"><button
       let h=`<div class="bkb"><button class="mb2" type="button" data-act="ted" ${dis}>✎ 改畫面上的字</button><button class="mb2" type="button" data-act="cfg-go" data-k="add">＋ 新增區塊</button><button class="mb2" type="button" data-act="cfg-go" data-k="ord" ${dis}>↕ 調整順序</button></div><p class="hint">按「改畫面上的字」後，有虛線框的字都能改或藏起來：區塊名稱、小標題、說明文字、月曆上方的圖例。</p><h4>名稱</h4><ul class="rows">${ed("$title")?edRow("行事曆名稱",30):`<li><span></span><span>${esc(appTitle)}</span><span class="ra"><button class="x" type="button" data-act="cfg-name" data-k="$title" aria-label="改行事曆名稱" ${dis}>✎</button></span></li>`}</ul>`;
       h+=`<h4>一天從幾點開始算</h4><select class="cfgsel" data-act="cfg-day" aria-label="一天從幾點開始算" ${dis}>${[0,1,2,3,4,5,6].map(x=>`<option value="${x}" ${x===DAY_START_H?"selected":""}>${pad2(x)}:00</option>`).join("")}</select><p class="hint">這個時間以前，還算前一天。例如選 03:00，凌晨 2 點還算昨天。</p>`;
       h+=`<h4>一週從哪天開始</h4><select class="cfgsel" data-act="cfg-wk" aria-label="一週從哪天開始" ${dis}><option value="0" ${WEEK_START===0?"selected":""}>週日</option><option value="1" ${WEEK_START===1?"selected":""}>週一</option></select>`;
-      h+=`<h4>月曆格子裡要顯示什麼</h4><div class="vcats">${ck2("cfg-cx",CELL.x,"過去日子的 ╳")}${ck2("cfg-cc",CELL.c,"雜事的數量")}${ck2("cfg-cj",CELL.j,"有寫紀錄的 ✎")}${ck2("cfg-co",CELL.o,"前後月份的日子（淡淡的）")}</div><label class="vfl">每格最多顯示幾個行程${sel2("cfg-cn",CELL.n,[1,2,3,4,5,6,8,10].map(n=>[n,n+" 個"]),"每格最多顯示幾個行程")}</label>`;
+      h+=`<h4>月曆格子裡要顯示什麼</h4><div class="vcats">${ck2("cfg-cx",CELL.x,"過去日子的 ╳")}${ck2("cfg-cc",CELL.c,"雜事的數量")}${ck2("cfg-cj",CELL.j,"有寫紀錄的 ✎")}${ck2("cfg-cp",CELL.p,"有圖片、影片的記號")}${ck2("cfg-co",CELL.o,"前後月份的日子（淡淡的）")}</div><label class="vfl">每格最多顯示幾個行程${sel2("cfg-cn",CELL.n,[1,2,3,4,5,6,8,10].map(n=>[n,n+" 個"]),"每格最多顯示幾個行程")}</label>`;
       h+=`<h4>字的大小（只改這台）</h4>${sel2("cfg-fz",UI.fz||"m",[["s","小"],["m","一般"],["l","大"]],"字的大小","")}`;
       if(LDOK)h+=`<h4>淺色或深色（只改這台）</h4>${sel2("cfg-th",UI.th||"auto",[["auto","跟著裝置"],["light","淺色"],["dark","深色"]],"淺色或深色","")}`;
       h+=`<h4>要顯示哪些區塊</h4><p class="hint" style="margin:0 0 6px">勾起來的才會顯示，藏起來的資料都還在。要換位置，也可以按上面的「↕ 調整順序」，或按住區塊標題拖曳。</p><ul class="rows cfgl">`+
@@ -2534,7 +3559,7 @@ $("cladd").addEventListener("click",async()=>{
 });
 
 function all(){renderLegend();renderCD();renderGrid();renderDetail();renderAgenda();renderPrep();renderChMonth();renderLists();renderCL();renderPending();renderJMonth();renderTrash();renderSearch();renderBlocks();renderCfg();applyTexts();frRender();plRender()}
-function lockWrites(){canWrite=false;exitRe();["lsedit","chin","chbtn","mbin","mbbtn","mbdate","cladd","udin","udbtn","jtext","jsave","pdin","pdtime","agin","sgin","sgtoggle","pdtoggle","chtime","cmtime","cmin","ttledit"].forEach(i=>$(i).disabled=true);setStatus("這個畫面只能看，不能修改。");all()}
+function lockWrites(){canWrite=false;exitRe();["lsedit","chin","chbtn","mbin","mbbtn","mbdate","cladd","udin","udbtn","jtext","jti","jsave","pdin","pdtime","agin","sgin","sgtoggle","pdtoggle","chtime","cmtime","cmin","ttledit"].forEach(i=>$(i).disabled=true);setStatus("這個畫面只能看，不能修改。");all()}
 async function write(fn){
   if(!db||!canWrite)return false;
   try{await fn();return true}
@@ -3116,14 +4141,35 @@ $("udform").addEventListener("submit",async ev=>{
   $("udin").value="";
   await write(()=>db.collection("undated").doc().set({title:t,cat:cv($("udcat").value),order}));
 });
-$("jtext").addEventListener("input",()=>{jdirty=true;jday=sel;$("jstat").textContent="還沒儲存"});
-$("jtext").addEventListener("blur",async()=>{if(jdirty){jdirty=false;await saveJ(jday||sel,$("jtext").value)}});
-$("jsave").addEventListener("click",async()=>{jdirty=false;await saveJ(sel,$("jtext").value)});
+["jti","jtext"].forEach(i=>{
+  $(i).addEventListener("input",()=>{if(!jed)return;jed.dirty=jed.touched=true;$("jstat").textContent="還沒儲存"});
+  $(i).addEventListener("blur",()=>{jrSave()});
+});
+$("jform").addEventListener("click",ev=>{if(jed&&ev.target.closest("[data-pic=add]"))jed.touched=true},true);
+$("jsave").addEventListener("click",async()=>{
+  const c=jed;if(!c)return;if(!$("jti").value.trim()&&!$("jtext").value.trim()&&!c.dirty&&!PIC.count("jr/"+c.id)){$("jstat").textContent="還沒寫內容";return}
+  await jrSave();if(c.dirty)return;if(jed===c&&jrList(c.day).length){jed=null;loadJ();toast("紀錄存好了",null)}
+});
+/* 取消：剛剛改的不要，回到打開時的樣子；新的一則就不留（圖片留著，要刪另外按） */
+$("jcan").addEventListener("click",async()=>{
+  const c=jed;if(!c)return;await jq;const now=jrGet(c.id);
+  if(c.saved&&(now||c.o)){if(c.o){const d=jrData(c.day,c.o.title,c.o.text);if(await write(()=>db.doc("journal/"+c.id).set(d)))jrLocal(c.id,d)}else if(await write(()=>db.doc("journal/"+c.id).delete())){jrLocal(c.id,null);if(now)await toTrash({type:"journal",jid:c.id,date:c.day,text:now.text,...(now.title?{jt:now.title}:{}),title:`${md(c.day)} 的紀錄（按了取消）`,label:"紀錄"})}}
+  c.dirty=false;if(jed===c)jed=null;loadJ();
+});
+$("jadd").addEventListener("click",()=>jrOpen("",true));
+$("jlist").addEventListener("click",ev=>{
+  const all=ev.target.closest("#jrall");
+  if(all){const a=[...$("jlist").querySelectorAll(".evh")],on=a.some(h=>h.getAttribute("aria-expanded")!=="true");a.forEach(h=>evSet(h,on));evTopSync();return}
+  const h=ev.target.closest(".evh");if(h){evSet(h,h.getAttribute("aria-expanded")!=="true");evTopSync()}
+});
+$("jlist").addEventListener("keydown",ev=>{const h=ev.target;if(!h||!h.classList||!h.classList.contains("evh")||(ev.key!=="Enter"&&ev.key!==" "))return;ev.preventDefault();evSet(h,h.getAttribute("aria-expanded")!=="true");evTopSync()});
+/* 離開這一頁之前，寫到一半的先存 */
+document.addEventListener("visibilitychange",()=>{if(document.hidden)jrSave()});
 $("jmonth").addEventListener("click",ev=>{
   const b=ev.target.closest("button[data-jgo]");if(!b)return;
   sel=b.dataset.jgo;editing=null;copying=null;const nd=pd(sel);vy=nd.getFullYear();vm=nd.getMonth();clampView();
   renderGrid();renderDetail();renderAgenda();renderChMonth();renderJMonth();
-  const t=$("jtext");if(t&&t.scrollIntoView){try{t.scrollIntoView({behavior:"smooth",block:"center"})}catch(_){}}
+  srFlash(jrShow(b.dataset.jid));
 });
 ["pddate","agdate","cmdate","jmdate"].forEach(i=>{const el=$(i);el.min=RANGE_MIN;el.max=RANGE_MAX;el.value=today>=RANGE_MIN&&today<=RANGE_MAX?today:RANGE_MIN});
 const goDay=k=>{sel=k;editing=null;copying=null;adding=null;const nd=pd(k);vy=nd.getFullYear();vm=nd.getMonth();clampView()};
@@ -3138,19 +4184,21 @@ $("pdform").addEventListener("submit",async ev=>{
 $("srchb").addEventListener("click",()=>srOpen(!SQ.open));
 $("srclose").addEventListener("click",()=>{saveRS(SQ.q);srOpen(false);$("srchb").focus()});
 $("srform").addEventListener("submit",ev=>{ev.preventDefault();saveRS(SQ.q);$("srq").blur();renderSearch()});
-$("srq").addEventListener("input",ev=>{SQ.q=ev.target.value;renderSearch()});
+$("srq").addEventListener("input",ev=>{SQ.q=ev.target.value;SQ.pmax=60;renderSearch()});
 $("srq").addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.preventDefault();if(SQ.q){SQ.q="";$("srq").value="";renderSearch()}else{srOpen(false);$("srchb").focus()}}});
 $("srimp").addEventListener("change",ev=>{SQ.imp=ev.target.checked;renderSearch()});
 $("srpend").addEventListener("change",ev=>{SQ.pend=ev.target.checked;renderSearch()});
+$("srpic").addEventListener("change",ev=>{SQ.pic=ev.target.checked;SQ.pmax=60;renderSearch()});
 const srSel=id=>`[data-id="${String(id).replace(/["\\]/g,"\\$&")}"]`;
 function srGo(b){
   saveRS(SQ.q);
   const k=b.dataset.srk,src=b.dataset.srsrc,to=b.dataset.srto,id=b.dataset.srid;
+  if(src==="pl"){plGo(id);return}
   if(k){
     goDay(k);all();
     let el=null;
-    if(src==="jr")el=$("jtext");
-    else{const i=$("dinfo").querySelector(srSel(id));el=i?(i.closest(".ev")||i.closest("li")):null}
+    if(src==="jr")el=jrShow(id);
+    else{const i=$("dinfo").querySelector(srSel(id));el=i?(i.closest(".ev")||i.closest("li")):null;const eh=el&&el.querySelector(".evh");if(eh){evSet(eh,true);evTopSync()}}
     srFlash(el||$("dinfo"));
   }else if(to){
     const box=$(to);if(!box)return;const cd=box.closest("section.lists>.card");
@@ -3163,6 +4211,8 @@ function srGo(b){
 $("srch").addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b||!$("srch").contains(b))return;
   const ds=b.dataset;
+  if(ds.sronly){SQ.pic=true;SQ.pmax=60;saveRS(SQ.q);renderSearch();$("srpic").focus();return}
+  if(ds.srpm){SQ.pmax+=60;renderSearch();return}
   if(ds.srw){SQ.when=ds.srw;renderSearch();return}
   if(ds.srcat){const k=ds.srcat;if(SQ.cats.has(k))SQ.cats.delete(k);else SQ.cats.add(k);renderSearch();return}
   if(ds.srcatclr){SQ.cats.clear();renderSearch();return}
@@ -3210,17 +4260,14 @@ $("cmform").addEventListener("submit",async ev=>{
 $("jmform").addEventListener("submit",ev=>{
   ev.preventDefault();const k=$("jmdate").value;if(!inRange(k))return;
   goDay(k);renderGrid();renderDetail();renderAgenda();renderChMonth();renderJMonth();
-  const t=$("jtext");if(t){try{t.scrollIntoView({behavior:"smooth",block:"center"})}catch(_){}t.focus()}
+  jrOpen("",true);
 });
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest("button[data-act]");if(!b||!db)return;
   const a=b.dataset.act;
   if(a==="ag-del"){ev.stopPropagation();await delEvent(b.dataset.id,b.dataset.o||"",b.dataset.k);return}
-  if(a==="jr-del"){
-    const k=b.dataset.k,txt=JR[k];if(!txt)return;
-    if(await write(()=>db.doc("journal/"+k).delete())){const tid=await toTrash({type:"journal",date:k,text:txt,title:`${md(k)} 的紀錄`,label:"紀錄"});toast(`已刪除 ${md(k)} 的紀錄`,undoOps(tid,[{path:"journal/"+k,data:{date:k,text:txt,at:new Date().toISOString()}}]))}
-    return;
-  }
+  if(a==="jr-edit"){jrOpen(b.dataset.id,true);return}
+  if(a==="jr-del"){await jrDel(b.dataset.id);return}
   if(a==="pend-x"){
     const e=EV.find(x=>x.id===b.dataset.id);if(!e)return;const {id,...prev}=e;
     const o=b.dataset.o;
@@ -3230,7 +4277,7 @@ document.addEventListener("click",async ev=>{
 });
 function backupJSON(){
   const strip=a=>a.map(x=>JSON.parse(JSON.stringify(x)));
-  return JSON.stringify({app:appTitle,version:1,exportedAt:new Date().toISOString(),events:strip(EV),chores:strip(CH),maybe:strip(MB),undated:strip(UD),lists:strip(LS),journal:Object.keys(JR).sort().map(k=>({date:k,text:JR[k]})),dayorder:Object.keys(DO).sort().map(k=>({date:k,ids:DO[k]})),countdowns:strip(CD),cats:CATDB,dayx:Object.keys(DX).sort().map(k=>({date:k,x:DX[k]})),settings:{title:appTitle},layout:LAYOUT?{cards:LAYOUT.cards.slice(),hide:{...LAYOUT.hide},name:{...LAYOUT.name},at:LAYOUT.at||""}:undefined,prefs:PREFS?{...PREFS,dayStart:DAY_START_H,weekStart:WEEK_START}:undefined,texts:TEXTS?{txt:{...TEXTS.txt},off:{...TEXTS.off}}:undefined,views:strip(VW),blocks:strip(BK),fevents:strip(FE),fdayx:Object.keys(FDX).sort().map(k=>({date:k,x:FDX[k]})),fcountdowns:strip(FCD),friends:FSET?JSON.parse(JSON.stringify(FSET)):undefined,plog:Object.keys(PLRAW).sort().map(id=>({...JSON.parse(JSON.stringify(PLRAW[id])),id})),plogset:PSET?JSON.parse(JSON.stringify(PSET)):undefined,plognotes:PNOTES?{text:PNOTES}:undefined},null,2);
+  return JSON.stringify({app:appTitle,version:1,exportedAt:new Date().toISOString(),events:strip(EV),chores:strip(CH),maybe:strip(MB),undated:strip(UD),lists:strip(LS),journal:JA.map(r=>({id:r.id,date:r.date,text:r.text,...(r.title?{title:r.title}:{})})),dayorder:Object.keys(DO).sort().map(k=>({date:k,ids:DO[k]})),countdowns:strip(CD),cats:CATDB,dayx:Object.keys(DX).sort().map(k=>({date:k,x:DX[k]})),settings:{title:appTitle},layout:LAYOUT?{cards:LAYOUT.cards.slice(),hide:{...LAYOUT.hide},name:{...LAYOUT.name},at:LAYOUT.at||""}:undefined,prefs:PREFS?{...PREFS,dayStart:DAY_START_H,weekStart:WEEK_START}:undefined,texts:TEXTS?{txt:{...TEXTS.txt},off:{...TEXTS.off}}:undefined,views:strip(VW),blocks:strip(BK),fevents:strip(FE),fdayx:Object.keys(FDX).sort().map(k=>({date:k,x:FDX[k]})),fcountdowns:strip(FCD),friends:FSET?JSON.parse(JSON.stringify(FSET)):undefined,plog:Object.keys(PLRAW).sort().map(id=>({...JSON.parse(JSON.stringify(PLRAW[id])),id})),plogset:PSET?JSON.parse(JSON.stringify(PSET)):undefined,plognotes:PNOTES?{text:PNOTES}:undefined},null,2);
 }
 function backupMD(){
   const out=["# "+appTitle+"備份","","匯出時間："+new Date().toLocaleString("zh-TW",{hour12:false}),""];
@@ -3262,12 +4309,138 @@ async function saveFile(name,data){
   let dl=null;try{dl=await window.claude?.use?.("downloads")}catch(_){dl=null}
   if(!dl){st.textContent="這個畫面不能下載檔案，請用瀏覽器打開再試。";return}
   try{await dl.save({filename:name,data});st.textContent="已存好："+name}
-  catch(e){const c=e&&e.code;st.textContent=c==="declined"?"取消了下載。":c==="host_unavailable"?"這個 app 不能存檔，請改用瀏覽器打開這個頁面再下載。":c==="rate_limited"?"等一下再按一次。":"沒有存成功，請再試一次。"}
+  catch(e){const c=e&&e.code;st.textContent=c==="declined"?"取消了下載。":c==="host_unavailable"?"這個 app 不能存檔，請改用瀏覽器打開這個頁面再下載。":c==="rate_limited"?"等一下再按一次。":c==="too_large"?"檔案太大，這個 app 存不了，請改用瀏覽器打開這個頁面再下載。":"沒有存成功，請再試一次。"}
 }
 const stamp=()=>today;
-$("bkjson").addEventListener("click",async()=>{const L=window.__wenLocal,H=window.__appLedgerHost,hasL=!!(L&&L.hasLedger&&L.hasLedger());if(!EV.length&&!CH.length&&!hasL){$("bkstat").textContent="資料還在載入，等一下再按。";return}let txt=backupJSON();if(H){$("bkstat").textContent="準備中…";try{const o=JSON.parse(txt);o.ledger=await H.snapshot();txt=JSON.stringify(o)}catch(_){$("bkstat").textContent="記帳本還在載入，等一下再按。";return}}saveFile(`Calendar-and-Expenses-backup-${stamp()}.json`,txt)});
+$("bkjson").addEventListener("click",async()=>{const L=window.__wenLocal,H=window.__appLedgerHost,hasL=!!(L&&L.hasLedger&&L.hasLedger());if(!EV.length&&!CH.length&&!hasL){$("bkstat").textContent="資料還在載入，等一下再按。";return}let txt=backupJSON();if(H){$("bkstat").textContent="準備中…";try{const o=JSON.parse(txt);o.ledger=await H.snapshot();txt=JSON.stringify(o)}catch(_){$("bkstat").textContent="記帳本還在載入，等一下再按。";return}}saveFile(`Calendar-and-Expenses-backup-no-pictures-${stamp()}.json`,txt)});
+$("bkzip").addEventListener("click",async()=>{
+  const st=$("bkstat"),b=$("bkzip");if(b.disabled)return;
+  if(!PIC.stats().n){st.textContent="還沒有圖片或影片，加了之後再存。";return}
+  b.disabled=true;st.textContent="準備中…";
+  try{
+    const r=await PIC.picsZip((i,n)=>{st.textContent=`圖片和影片準備中 ${i}／${n}…`});
+    if(!r.ok){st.textContent="這裡讀不到大圖和影片，沒有存。";return}
+    await saveFile(`Calendar-and-Expenses-pictures-${stamp()}.zip`,r.blob);
+    if(r.miss)st.textContent+=`（有 ${r.miss} 個讀不到原檔，沒有放進去。）`;
+  }catch(_){st.textContent="沒有準備好，請等一下再試一次。"}
+  finally{b.disabled=false}
+});
+$("bkpics").addEventListener("click",async()=>{
+  const st=$("bkstat"),b=$("bkpics"),H=window.__appLedgerHost;if(b.disabled)return;
+  if(!EV.length&&!CH.length&&!PIC.stats().n){st.textContent="資料還在載入，等一下再按。";return}
+  b.disabled=true;st.textContent="準備中…";
+  try{
+    const o=JSON.parse(backupJSON());o.pics=PIC.dump();if(H)o.ledger=await H.snapshot();
+    const r=await PIC.picsZip((i,n)=>{st.textContent=`圖片和影片準備中 ${i}／${n}…`},o);
+    await saveFile(`Calendar-and-Expenses-backup-with-pictures-${stamp()}.zip`,r.blob);
+    if(r.miss)st.textContent+=`（有 ${r.miss} 個讀不到原檔，沒有放進去；小圖還在。）`;
+  }catch(_){st.textContent="沒有準備好，請等一下再試一次。"}
+  finally{b.disabled=false}
+});
 $("bkmd").addEventListener("click",()=>{if(!EV.length&&!CH.length){$("bkstat").textContent="資料還在載入，等一下再按。";return}saveFile(`Calendar-and-Expenses-calendar-${stamp()}.md`,backupMD())});
 let appTitle="文的行事曆";
+/* ---------- 圖片：跟這個畫面接起來 ---------- */
+const PIC_CLOUD=false;
+const picStat=()=>{const s=PIC.stats(),p=$("bkpicst");p.hidden=!s.n;p.textContent=s.n?`現在有 ${s.text}${s.full<s.n?`（有 ${s.n-s.full} 個這裡只有小圖）`:""}。${PIC_CLOUD?"線上的空間一共 1 GB。":""}`:""};
+/* ---------- 清除某一天或某幾天的圖片：選日期或直接勾，清掉的放「最近刪除」 ---------- */
+let pcSel=new Set(),pcBook=null,pcArm=0,pcBusy=false,pcF="",pcT="",pcMsg="";
+const pcDay=d=>(d.slice(0,4)===today.slice(0,4)?"":d.slice(0,4)+"/")+md(d);
+function pcRender(){
+  const box=$("pclr"),n=PIC.stats().n;box.hidden=!(n||pcMsg)||!canWrite;if(box.hidden||!box.open)return;
+  const L=PIC.byDay(pcBook),has=new Set(L.map(x=>x.d));[...pcSel].forEach(d=>{if(!has.has(d))pcSel.delete(d)});
+  const pick=L.filter(x=>pcSel.has(x.d)),ids=pick.flatMap(x=>x.ids),cnt=ids.length,ct=PIC.cntOf(ids),y=$("pclist").querySelector(".pcl"),top=y?y.scrollTop:0,af=document.activeElement,fk=af&&af.dataset&&af.dataset.pcd,fi=af&&af.id;
+  $("pclist").innerHTML=L.length?`<div class="pcl" role="group" aria-label="有圖片或影片的日子">${L.map(x=>`<label class="pcd"><input type="checkbox" data-pcd="${esc(x.d)}" ${pcSel.has(x.d)?"checked":""} ${pcBusy?"disabled":""}><span><b>${esc(PIC.dayT(x.d)||"沒有日期")}</b><small>${PIC.cntOf(x.ids).replace(/ 張圖片$/," 張")}・${esc(PIC.sizeT(x.b))}${x.k.length?"・"+esc(x.k.join("、")):""}</small></span><span class="pct" aria-hidden="true">${x.ids.slice(0,3).map(i=>PIC.thumb(i)).filter(Boolean).map(t=>`<img src="${esc(t)}" alt="">`).join("")}</span></label>`).join("")}</div>`:"";
+  $("pcbtn").innerHTML=`<button type="button" class="mb2 pcgo${pcArm?" arm":""}" id="pcgo" ${cnt&&!pcBusy?"":"disabled"}>${pcBusy?"清除中…":!cnt?"先選日期":pcArm?`再按一次，清除 ${ct}`:`清除 ${pick.length} 天的 ${ct}`}</button>${cnt&&!pcBusy?`<button type="button" class="mb2" id="pcno">取消選取</button>`:""}`;
+  if(!pcBusy)$("pcst").textContent=pcMsg;
+  const y2=$("pclist").querySelector(".pcl");if(y2)y2.scrollTop=top;
+  const nf=fk?[...$("pclist").querySelectorAll("[data-pcd]")].find(e=>e.dataset.pcd===fk):fi==="pcgo"||fi==="pcno"?$(fi):null;if(nf)nf.focus({preventScroll:true});
+}
+const pcOff=()=>{clearTimeout(pcArm);pcArm=0};
+function pcRange(){
+  let a=pcF,b=pcT||pcF;if(!a&&pcT)a=pcT;if(!okDate(a)){pcSel=new Set();pcMsg="";return}
+  if(!okDate(b))b=a;if(b<a)[a,b]=[b,a];
+  pcSel=new Set(PIC.byDay(pcBook).map(x=>x.d).filter(d=>d>=a&&d<=b));pcMsg=pcSel.size?"":(a===b?`${pcDay(a)} 沒有圖片或影片。`:`${pcDay(a)} 到 ${pcDay(b)} 沒有圖片或影片。`);
+}
+async function pcDel(id){
+  for(let k=0;k<5;k++){try{await db.doc("pics/"+id).delete();return true}catch(e){const c=e&&e.code;if(k===4||(c!=="unavailable"&&c!=="resource_exhausted"&&c!=="rate_limited"))return false;await new Promise(r=>setTimeout(r,700*(k+1)))}}
+  return false;
+}
+/* 把一組一組的圖片搬到「最近刪除」：一組一筆，太多張就分成幾筆。回傳搬了幾張、怎麼復原 */
+async function pcMove(groups,on){
+  const ops=[],tids=[];let n=0,bad=false;
+  for(const g of groups){
+    const packs=[];let cur=[],sz=0;
+    g.ids.forEach(id=>{const data=PIC.raw(id);if(!data)return;const i={id,data},s=JSON.stringify(i).length;if(cur.length&&(sz+s>150000||cur.length>=60)){packs.push(cur);cur=[];sz=0}cur.push(i);sz+=s});if(cur.length)packs.push(cur);
+    for(const p of packs){
+      const tid=await toTrash({type:"pics",items:p,title:`${g.t}（${PIC.cntOf(p.map(i=>i.id))}）`,label:PIC.nameOf(p.map(i=>i.id))});if(!tid){bad=true;break}
+      tids.push(tid);
+      for(const i of p){if(!(await pcDel(i.id))){bad=true;break}n++;ops.push({path:"pics/"+i.id,data:i.data});if(on)on(n)}
+      if(bad)break;
+    }
+    if(bad)break;
+  }
+  return {n,bad,undo:{ops:[...ops,...tids.map(t=>({path:"trash/"+t,del:true}))]}};
+}
+async function pcClear(){
+  const L=PIC.byDay(pcBook).filter(x=>pcSel.has(x.d)),all=L.flatMap(x=>x.ids),tot=all.length,what=PIC.cntOf(all);
+  if(!tot||pcBusy||!db||!canWrite)return;pcBusy=true;pcMsg="";pcRender();
+  let r={n:0,bad:true};
+  try{r=await pcMove(L.map(x=>({t:`${pcDay(x.d)} 的${PIC.nameOf(x.ids)}`,ids:x.ids})),n=>{const e=$("pcst");if(e)e.textContent=`清除中 ${n}／${tot}…`})}finally{pcBusy=false}
+  pcSel=new Set();pcF=pcT="";$("pcf").value=$("pct").value="";pcMsg=r.bad?`清除了 ${r.n} 個，還有 ${tot-r.n} 個沒有清掉，請再試一次。`:`已清除 ${what}，放在「最近刪除」，可以還原。`;pcRender();
+  if(r.n)toast(r.bad?`清除了 ${r.n} 個`:`已清除 ${what}`,r.undo);
+}
+$("pclr").addEventListener("toggle",async()=>{if(!$("pclr").open)return;pcMsg="";pcRender();if(PIC.forLedger().length){try{const H=window.__appLedgerHost;pcBook=H?(await H.snapshot()).docs||null:null}catch(_){}pcRender()}});
+$("pclrb").addEventListener("change",ev=>{
+  const t=ev.target;if(pcBusy)return;pcOff();
+  if(t.id==="pcf"||t.id==="pct"){pcF=$("pcf").value;pcT=$("pct").value;pcRange();pcRender()}
+  else if(t.dataset.pcd!==undefined){if(t.checked)pcSel.add(t.dataset.pcd);else pcSel.delete(t.dataset.pcd);pcMsg="";pcRender()}
+});
+$("pclrb").addEventListener("click",ev=>{
+  const b=ev.target.closest&&ev.target.closest("button");if(!b||pcBusy)return;
+  if(b.id==="pcno"){pcOff();pcSel=new Set();pcF=pcT=pcMsg="";$("pcf").value=$("pct").value="";pcRender()}
+  else if(b.id==="pcgo"){if(!pcArm){pcArm=setTimeout(()=>{pcArm=0;pcRender()},4500);pcRender();return}pcOff();pcClear()}
+});
+let picRt=0;const picRq=()=>{clearTimeout(picRt);picRt=setTimeout(()=>picR(),40)};
+const picR=()=>{renderGrid();renderDetail();renderAgenda();renderJMonth();if(PL_ON){plRender();plPics()}picStat();if(!pcBusy)pcRender();if(SQ.open)renderSearch()};
+const picSay=(m,u)=>{const H=window.__appLedgerHost;if(lmode&&H&&H.say){H.say(m);return}toast(m,u||null)};
+PIC.hook({
+  db:()=>db,canWrite:()=>!!db&&canWrite,say:picSay,refresh:()=>picR(),
+  led:()=>{const H=window.__appLedgerHost;if(H&&H.pics)H.pics()},
+  label:of=>{const k=of.slice(0,2),r=of.slice(3),id=r.split("@")[0];if(k==="jr")return jrOK(id)?md(jrDay(id))+" 的紀錄":"";if(k==="ev"){const e=EV.find(x=>x.id===id);return e?e.title:""}if(k==="pl")return frS&&PL_ON?plS().tab:"";return frS().lname||"記帳本"},
+  /* 這張圖片是哪一天、哪一件事的。好幾天的活動：先看是在哪一天加的，再看拍攝日、加進來的日子 */
+  info:(of,p,book)=>{
+    const k=of.slice(0,2),[id,day]=of.slice(3).split("@"),hm=t=>{const m=tmin(t);return m===null?"":pad2(Math.floor(m/60))+":"+pad2(m%60)};
+    if(k==="jr")return {d:jrDay(id),k:"紀錄",t:""};
+    if(k==="ev"){const e=EV.find(x=>x.id===id);if(!e)return {k:"行程"};let d=okDate(day)?day:e.start;if(!day&&e.end&&e.end>e.start){const a=[p&&p.dy,(p&&p.tk||"").slice(0,10),p&&p.at?key(new Date(p.at)):""].find(x=>x>=e.start&&x<=e.end);if(a)d=a}return {d,k:"行程",t:e.title,m:hm(e.time)}}
+    if(k==="pl"){const r=PLRAW[id];return r?{d:r.date,k:PL_ON?plS().tab:"紀錄",t:plLabel(plNorm(r,id))}:{}}
+    const t=book&&book["tx/"+id];return t?{d:t.date,k:"記帳",t:t.title||(book["cat/"+t.cat]||book["cats/"+t.cat]||{}).name||"",m:hm(t.time)}:{k:"記帳"};
+  },
+  book:async()=>{const H=window.__appLedgerHost;return H?(await H.snapshot()).docs||null:null},
+  /* 刪圖片：先放進「最近刪除」，大圖要等「最近刪除」清掉後才會真的不見 */
+  remove:async(id,data,lab)=>{
+    if(!db||!canWrite)return false;
+    const tid=await toTrash({type:"doc",path:"pics/"+id,data,title:`${data.v?"影片":"圖片"}${lab?`（${lab}）`:""}`,label:data.v?"影片":"圖片"});
+    if(!(await write(()=>db.doc("pics/"+id).delete()))){if(tid)write(()=>db.doc("trash/"+tid).delete());return false}
+    picSay(`已刪除${data.v?"影片":"圖片"}，放在「最近刪除」`,undoOps(tid,[{path:"pics/"+id,data}]));return true;
+  },
+  /* 刪掉一個項目（那一天）的全部圖片 */
+  clear:async(ids,of,day,lab)=>{
+    if(!db||!canWrite||!ids.length)return 0;
+    const what=PIC.cntOf(ids),w=PIC.nameOf(ids),f=PIC.info(ids[0]),k=of.slice(0,2),d=day||(k==="tx"?"":f.d),nm=lab||f.t,t=k==="jr"?`${pcDay(d)} 紀錄的${w}`:`${nm?`「${nm}」`:""}${okDate(d)?pcDay(d)+" ":""}的${w}`;
+    const r=await pcMove([{t,ids}]);
+    picSay(r.bad?`刪除了 ${r.n} 個，還有 ${ids.length-r.n} 個沒有刪掉，請再試一次。`:`已刪除 ${what}，放在「最近刪除」`,r.n?r.undo:null);if(r.bad)picRq();
+    return r.n;
+  },
+  /* 哪些東西還在：整理沒有主人的圖片時用 */
+  owners:async all=>{
+    if(!db||!canWrite||!EV.length)return null;
+    let L=null;const H=window.__appLedgerHost;
+    if(all||PIC.forLedger().length){if(!H)return null;const s=await H.snapshot();L={};Object.keys(s.docs||{}).forEach(p=>{L[p]=1;const v=s.docs[p];if(p.indexOf("trash/")===0&&v&&typeof v.path==="string")L[v.path]=1})}
+    const ev=new Set(EV.map(e=>e.id)),tp=new Set(TR.map(t=>t.path).filter(Boolean)),trash={};
+    TR.forEach(t=>{if(typeof t.path==="string"&&t.path.indexOf("pics/")===0&&t.data)trash[t.path.slice(5)]=t.data;if(t.type==="pics"&&Array.isArray(t.items))t.items.forEach(i=>{if(i&&i.id&&i.data)trash[i.id]=i.data})});
+    return {trash,has:of=>{const k=of.slice(0,2),id=of.slice(3).split("@")[0];return k==="jr"?true:k==="ev"?ev.has(id)||tp.has("events/"+id)||EV.some(e=>e.laterFrom===id):k==="pl"?!plReady||!!PLRAW[id]||tp.has("plog/"+id):!L||!!L["tx/"+id]}};
+  }
+});
 const showTitle=t=>{appTitle=t||"文的行事曆";$("ttl").textContent=appTitle;try{document.title=appTitle}catch(_){}renderCfg()};
 $("ttledit").addEventListener("click",()=>{if(!canWrite)return;$("ttlin").value=appTitle;$("ttlform").hidden=false;$("ttledit").hidden=true;$("ttlin").focus()});
 $("ttlcancel").addEventListener("click",()=>{$("ttlform").hidden=true;$("ttledit").hidden=false});
@@ -3298,6 +4471,8 @@ document.addEventListener("click",async ev=>{
   if(t.type==="doc"&&t.path&&t.data){
     ok=await write(()=>db.doc(t.path).set(t.data));
     if(ok){const k=t.data.start||t.data.date;if(okDate(k))go(k)}
+  }else if(t.type==="pics"){
+    ok=Array.isArray(t.items);for(const i of ok?t.items:[])if(i&&typeof i.id==="string"&&/^[A-Za-z0-9_-]{1,60}$/.test(i.id)&&i.data)ok=(await write(()=>db.doc("pics/"+i.id).set(i.data)))&&ok;
   }else if(t.type==="skip"){
     const e=EV.find(x=>x.id===t.ev);
     if(!e){setStatus("原本的固定行程已經不在了，沒辦法放回去。");return}
@@ -3321,9 +4496,10 @@ document.addEventListener("click",async ev=>{
     for(const l of t.links)if(l&&l.id&&l.data&&!EV.some(x=>x.id===l.id))await write(()=>db.doc("events/"+l.id).set(l.data));
   }
   if(t.type==="journal"){
-    const cur=JR[t.date],text=cur&&cur!==t.text?cur+"\n\n"+t.text:t.text;
-    ok=await write(()=>db.doc("journal/"+t.date).set({date:t.date,text,at:new Date().toISOString()}));
-    if(ok){go(t.date);if(cur&&cur!==t.text)msg=`已還原 ${md(t.date)} 的紀錄（接在現在的內容後面）`}
+    /* 那一則的位置已經有別的內容：放成新的一則，兩個都留著 */
+    const o=jrOK(t.jid)?t.jid:t.date,ti=typeof t.jt==="string"?t.jt:"",cur=jrGet(o),id=cur&&(cur.text!==t.text||cur.title!==ti)?jrNewId(t.date):o;
+    ok=await write(()=>db.doc("journal/"+id).set(jrData(t.date,ti,String(t.text||""))));
+    if(ok)go(t.date);
   }
   if(ok){await write(()=>db.doc("trash/"+t.id).delete());all();toast(msg,null)}
 });
@@ -3454,7 +4630,7 @@ function checkDay(){
 }
 /* 畫面設定裡的「一天從幾點開始算」「一週從哪天開始」 */
 function onPrefs(v){
-  PREFS=v&&typeof v==="object"?(({at,...x})=>x)(v):null;const P=PREFS||{},n0=Number(P.maxItems),c={x:P.xMark===false?0:1,c:P.chNum===false?0:1,j:P.jrMark===false?0:1,o:P.outMon===false?0:1,n:Number.isInteger(n0)&&n0>=1&&n0<=10?n0:3},cc=JSON.stringify(c)!==JSON.stringify(CELL);CELL=c;
+  PREFS=v&&typeof v==="object"?(({at,...x})=>x)(v):null;const P=PREFS||{},n0=Number(P.maxItems),c={x:P.xMark===false?0:1,c:P.chNum===false?0:1,j:P.jrMark===false?0:1,p:P.picMark===false?0:1,o:P.outMon===false?0:1,n:Number.isInteger(n0)&&n0>=1&&n0<=10?n0:3},cc=JSON.stringify(c)!==JSON.stringify(CELL);CELL=c;
   const ds=PREFS&&Number.isInteger(PREFS.dayStart)&&PREFS.dayStart>=0&&PREFS.dayStart<=6?PREFS.dayStart:3,ws=PREFS&&PREFS.weekStart===1?1:0;
   if(ds===DAY_START_H&&ws===WEEK_START){if(cc)all();else renderCfg();return}
   DAY_START_H=ds;WEEK_START=ws;checkDay();all();
@@ -3566,10 +4742,10 @@ function frDay(k){return FE.filter(f=>frOn(f,k)).sort(frSort)}
 function frMineOn(k){if(!FE.length)return [];const S=frS();return frDay(k).filter(f=>frMine(f,S)).sort((a,b)=>(frRanged(a)-frRanged(b))||frSort(a,b))}
 function frTV(c){return c==="chore"?"--tb:var(--chore-b);--ti:var(--chore-i);--ts:var(--chore-s);--to:var(--chore-o);--tt:var(--ink);--tg:transparent":`--tb:var(--${c}-b);--ti:var(--${c}-i);--ts:var(--${c}-s);--to:var(--${c}-o);--tt:var(--${c}-i);--tg:var(--${c}-b)`}
 /* 月曆格子裡的一條；mine＝畫在我的行事曆裡：顏色淡一點、前面一定有名字、每天都寫字，字也不跨到隔壁格，才不會蓋到我自己的事 */
-function frTape(f,k,dow,dom,mine,S,cw){
-  const rg=frRanged(f),first=mine||!rg||k===f.start||dow===WEEK_START||dom===1;
+function frTape(f,k,dow,dom,mine,S,cw,ix){
+  const rowAt=q=>FSLOT[q]||(FSLOT[q]=frDay(q)),rg=frRanged(f),first=mine||!rg||k===f.start||dow===WEEK_START||dom===1||slotAt(rowAt(kAdd(k,-1)),f)!==ix;
   const cls=["tape","fr",mine?"frm":"",!rg||k===f.start?"l":"",!rg||k===f.end?"r":"",rg&&first&&!mine?"span":"",rg&&first&&!mine&&cw?"clip":""].filter(Boolean).join(" ");
-  return `<div class="${cls}" style="${frTV(frCat(f,S).c)}${rg&&first&&!mine&&cw?`;--w:${clipN(k,f.end,cw)}`:""}">${first?`<b>${esc(frLabel(f,mine||S.who))}</b>`:"&nbsp;"}</div>`;
+  return `<div class="${cls}" style="${frTV(frCat(f,S).c)}${rg&&first&&!mine&&cw?`;--w:${runN(rowAt,f,f.end,k,ix,cw)}`:""}">${first?`<b>${esc(frLabel(f,mine||S.who))}</b>`:"&nbsp;"}</div>`;
 }
 /* 我的行事曆裡勾了「放到朋友行事曆」的事：在朋友行事曆排在朋友的事後面，顏色淡一點、前面寫「我：」；改期留下的原本那筆不放 */
 function frMyList(L,k){return L.filter(e=>e.fr===true&&!isLater(e)&&covers(e,k)).sort((a,b)=>(isRange(b)-isRange(a))||((tmin(a.time)??-1)-(tmin(b.time)??-1))||String(a.title).localeCompare(String(b.title),"zh-Hant"))}
@@ -3581,7 +4757,8 @@ function frMyRow(e,S,k){
 /* 我的行事曆當天清單裡的「朋友的事」 */
 function frRowMain(f,S,k){
   const c=frCat(f,S),meta=[c.n,frRanged(f)?frSpan(f):"",f.yearly?"每年":""].filter(Boolean).join("・");
-  return `<div class="ev frow"><span class="dot frdot" style="background:var(--${c.c}-s)" aria-hidden="true"></span><div><div class="tm">${esc(frTime(f,k))}</div><div class="ti">${esc(frLabel(f,true))}</div>${f.note?`<div class="frnote">${esc(f.note)}</div>`:""}<div class="prog" style="margin:0">${esc(meta)}</div></div><div class="ebs"><button class="eb" type="button" data-fact="goto" data-k="${esc(k)}">到${esc(S.name)}看</button></div></div>`;
+  const ek="fr/"+f.id+"|"+k,eo=EVO.has(ek);
+  return `<div class="ev frow${eo?"":" cl"}"><span class="dot frdot" style="background:var(--${c.c}-s)" aria-hidden="true"></span><div>${evHead(ek,eo,`<div class="tm">${esc(frTime(f,k))}</div>`,`<div class="ti">${esc(frLabel(f,true))}</div>`,f.note?"有備註":"")}<div class="evb">${f.note?`<div class="frnote">${esc(f.note)}</div>`:""}<div class="prog" style="margin:0">${esc(meta)}</div></div></div><div class="ebs"><button class="eb" type="button" data-fact="goto" data-k="${esc(k)}">到${esc(S.name)}看</button></div></div>`;
 }
 function frSw(){
   const S=frS();
@@ -3605,13 +4782,14 @@ function frNav(){
   const w=$("fwk"),h=[0,1,2,3,4,5,6].map(i=>`<div>${WD[(i+WEEK_START)%7]}</div>`).join("");if(w._h!==h){w.innerHTML=h;w._h=h}
 }
 function frGrid(S){
+  FSLOT={};
   const first=new Date(fy,fm,1),days=new Date(fy,fm+1,0).getDate(),lead=(first.getDay()-WEEK_START+7)%7,tail=(7-(lead+days)%7)%7,L=inst(fy),MY=L.filter(e=>e.fr===true);
   const LY={},yl=y=>y===fy?L:(LY[y]||(LY[y]=inst(y)));
   const ocell=(dt,cw)=>{
     const k=key(dt);if(!outOK(k))return `<div class="cell pad" aria-hidden="true"></div>`;
     const L2=yl(dt.getFullYear()),list=frDay(k),my=frMyList(L2,k),tot=list.length+my.length,hol=!HID.has("holiday")&&L2.some(e=>catOf(e)==="holiday"&&covers(e,k));
     const cls=["cell","out",k===today?"today":"",k===fsel?"sel":"",hol?"hol":"",frHasX(k,S)?"xd":"",fSrHits.has(k)?"srhit":""].filter(Boolean).join(" ");
-    return `<button class="${cls}" type="button" data-fk="${k}" aria-label="${outLab(dt)}${tot?`，${tot} 件`:""}"><span class="n">${dt.getDate()}</span>${list.slice(0,S.n).map(f=>frTape(f,k,dt.getDay(),0,false,S,cw)).join("")}${my.slice(0,Math.max(0,S.n-list.length)).map(e=>frMyTape(e,k)).join("")}${tot>S.n?`<div class="more">+${tot-S.n}<span class="full"> 件</span></div>`:""}</button>`;
+    return `<button class="${cls}" type="button" data-fk="${k}" aria-label="${outLab(dt)}${tot?`，${tot} 件`:""}"><span class="n">${dt.getDate()}</span>${list.slice(0,S.n).map((f,ix)=>frTape(f,k,dt.getDay(),0,false,S,cw,ix)).join("")}${my.slice(0,Math.max(0,S.n-list.length)).map(e=>frMyTape(e,k)).join("")}${tot>S.n?`<div class="more">+${tot-S.n}<span class="full"> 件</span></div>`:""}</button>`;
   };
   let h="";
   for(let i=0;i<lead;i++)h+=ocell(new Date(fy,fm,1-lead+i),lead-i);
@@ -3619,7 +4797,7 @@ function frGrid(S){
     const dt=new Date(fy,fm,d),k=key(dt),dow=dt.getDay(),list=frDay(k),my=MY.length?frMyList(MY,k):[],tot=list.length+my.length;
     const hol=!HID.has("holiday")&&L.some(e=>catOf(e)==="holiday"&&covers(e,k));
     const cls=["cell",k===today?"today":"",k<today?"past":"",k===fsel?"sel":"",hol?"hol":"",frHasX(k,S)?"xd":"",fSrHits.has(k)?"srhit":""].filter(Boolean).join(" ");
-    h+=`<button class="${cls}" type="button" data-fk="${k}" aria-label="${fm+1}月${d}日${tot?`，${tot} 件`:""}"><span class="n">${d}</span>${list.slice(0,S.n).map(f=>frTape(f,k,dow,d,false,S,CELL.o&&tail&&d>days+tail-7?days-d+1:0)).join("")}${my.slice(0,Math.max(0,S.n-list.length)).map(e=>frMyTape(e,k)).join("")}${tot>S.n?`<div class="more">+${tot-S.n}<span class="full"> 件</span></div>`:""}</button>`;
+    h+=`<button class="${cls}" type="button" data-fk="${k}" aria-label="${fm+1}月${d}日${tot?`，${tot} 件`:""}"><span class="n">${d}</span>${list.slice(0,S.n).map((f,ix)=>frTape(f,k,dow,d,false,S,Math.min(days-d+1,7-(lead+d-1)%7),ix)).join("")}${my.slice(0,Math.max(0,S.n-list.length)).map(e=>frMyTape(e,k)).join("")}${tot>S.n?`<div class="more">+${tot-S.n}<span class="full"> 件</span></div>`:""}</button>`;
   }
   for(let i=1;i<=tail;i++)h+=ocell(new Date(fy,fm+1,i),tail-i+1);
   $("fgrid").innerHTML=h;
@@ -4440,7 +5618,7 @@ function plEntHTML(e,S){
   let cur=null,buf="";const flush=()=>{if(buf)h+=cur?`<div class="pgsec"><p class="pgh">${esc(PL_GROUPS[cur])}</p><dl>${buf}</dl></div>`:`<dl>${buf}</dl>`;buf=""};
   PL_FIELDS.forEach(([k,,g])=>{if(k==="who"||k==="place"||k==="orig")return;const r=row(k);if(!r)return;if((g||null)!==cur){flush();cur=g||null}buf+=r});flush();
   if(e.orig){const q=plQ.trim().toLowerCase();h+=`<details${q&&e.orig.toLowerCase().includes(q)?" open":""}><summary>${esc(plFn("orig",S))}</summary><p>${plHL(e.orig)}</p></details>`}
-  return h+(canWrite&&db?`<div class="pea"><button type="button" class="pbtn sm" data-pa="edit">編輯</button><button type="button" class="pbtn sm warn" data-pa="del">刪除</button></div>`:"")+`</article>`;
+  return h+PIC.strip("pl/"+e.id,{clr:1})+(canWrite&&db?`<div class="pea"><button type="button" class="pbtn sm" data-pa="edit">編輯</button>${PIC.btn("pl/"+e.id,"pbtn sm")}<button type="button" class="pbtn sm warn" data-pa="del">刪除</button></div>`:"")+`</article>`;
 }
 function plList(S){
   $("plcnt").textContent=PL.length?PL.length+" 則":"";
@@ -4479,8 +5657,14 @@ function plCfg(S){
 }
 
 /* ---------- 表單 ---------- */
+/* 還沒儲存的圖片（plPx）先放著，按「儲存紀錄」才一起存 */
+let plPx=[],plPw=0,plGen=0;
+function plPics(){
+  const w=$("pf-picw");if(!w)return;w.hidden=!PIC.can();
+  $("pf-pics").innerHTML=(plEd?PIC.strip("pl/"+plEd):"")+(plPx.length?`<div class="pics">${plPx.map((x,i)=>`<button type="button" class="pth" data-plx="${esc(x.k)}" aria-label="拿掉第 ${i+1} 個還沒存的${x.v?"影片":"圖片"}">${x.th?`<img src="${esc(x.th)}" alt="">`:`<span class="pno" aria-hidden="true">${x.v?"影片":"圖片"}</span>`}${PIC.badge(x)}<span class="pxx" aria-hidden="true">×</span></button>`).join("")}</div>`:"");
+}
 function plFormChips(S){
-  S=S||plS();
+  S=S||plS();plPics();
   const names=S.people.slice();plWho.forEach(w=>{if(!names.includes(w))names.push(w)});
   $("pf-who").innerHTML=names.length?names.map(n=>`<button type="button" class="pchip" data-pv="${esc(n)}" aria-pressed="${plWho.includes(n)}">${esc(n)}</button>`).join(""):`<span class="pmsg" style="margin:0">還沒有名字，先在下面加一個。</span>`;
   const em=S.emos.slice();plEmos.forEach(x=>{if(!em.includes(x))em.push(x)});
@@ -4512,12 +5696,13 @@ function plDraftClear(){try{localStorage.removeItem(PL_DK)}catch(_){}}
 function plEditUI(date){$("pc-form").classList.add("pedit");$("pfmode").textContent="編輯中："+plFull(date);$("pf-save").textContent="儲存修改";$("pf-cancel").hidden=false}
 function plEdit(id){
   const raw=PLRAW[id];if(!raw)return;
-  plEd=id;plOpenCard("form");plFill(plNorm(raw,id));plEditUI(raw.date);$("pf-msg").textContent="";frSnap();
+  plGen++;plEd=id;plOpenCard("form");plFill(plNorm(raw,id));plEditUI(raw.date);$("pf-msg").textContent="";frSnap();
   try{$("pc-form").scrollIntoView({block:"start"})}catch(_){}
 }
-function plReset(){plEd=null;plFill(null);$("pc-form").classList.remove("pedit");$("pfmode").textContent="";$("pf-save").textContent="儲存紀錄";$("pf-cancel").hidden=true;plDraftClear();frSnap()}
+function plReset(){plGen++;PIC.drop(plPx.map(x=>x.k));plPx=[];plEd=null;plFill(null);$("pc-form").classList.remove("pedit");$("pfmode").textContent="";$("pf-save").textContent="儲存紀錄";$("pf-cancel").hidden=true;plDraftClear();frSnap()}
 async function plSubmit(){
   const msg=$("pf-msg");if(!db||!canWrite)return;
+  if(plPw){msg.textContent="圖片或影片還在處理，好了再按一次儲存。";return}
   const d={date:$("pf-date").value,who:plWho.slice(),emos:plEmos.slice(),level:plLevel};PL_FT.forEach(k=>{d[k]=$("pf-"+k).value.trim()});
   if(!d.who.length&&!d.emos.length&&!d.level&&PL_FT.every(k=>!d[k])){msg.textContent="先寫一點內容再儲存。";return}
   if(!okDate(d.date))d.date=today;
@@ -4529,6 +5714,7 @@ async function plSubmit(){
   const ok=await write(()=>db.doc("plog/"+id).set(doc));
   b.disabled=false;
   if(!ok){msg.textContent="儲存失敗，請再試一次。";return}
+  if(plPx.length){const ks=plPx.map(x=>x.k);plPx=[];PIC.attach("pl/"+id,ks)}
   if(!plOpen)plOpen=new Set();plOpen.add(d.date);plSaveUI();
   const was=!!old;plReset();msg.textContent=was?"已更新。":"已儲存。";
   if(plRet){plCalTo(d.date);plCal(plS());plBackCal();toast(msg.textContent,null)}
@@ -4660,7 +5846,7 @@ function plDayHTML(k){
   if(!PL_ON)return "";
   const list=PL.filter(e=>e.date===k).sort((a,b)=>(a.ts||0)-(b.ts||0));if(!list.length)return "";
   const S=plS();
-  return `<p class="sub">${esc(S.tab)}</p><div class="evs plevs">${list.map(e=>{const meta=[e.emos.join("、"),e.level?`情緒強度 ${e.level}/10`:""].filter(Boolean).join("・");return `<div class="ev plrow" data-pid="${esc(e.id)}"><span class="dot pldot" aria-hidden="true"></span><div><div class="ti">${esc((e.who.length?e.who.join("、")+"｜":"")+plLabel(e))}</div>${meta?`<div class="prog" style="margin:0">${esc(meta)}</div>`:""}</div><div class="ebs"><button class="eb" type="button" data-pact="open" data-pid="${esc(e.id)}">到${esc(S.tab)}看</button></div></div>`}).join("")}</div>${canWrite&&db?`<button class="mb2 addev" type="button" data-pact="add" data-k="${esc(k)}">＋ 這天再記一筆${esc(S.tab)}</button>`:""}`;
+  return `<p class="sub">${esc(S.tab)}</p><div class="evs plevs">${list.map(e=>{const meta=[e.emos.join("、"),e.level?`情緒強度 ${e.level}/10`:"",picN("pl/"+e.id)].filter(Boolean).join("・");return `<div class="ev plrow" data-pid="${esc(e.id)}"><span class="dot pldot" aria-hidden="true"></span><div><div class="ti">${esc((e.who.length?e.who.join("、")+"｜":"")+plLabel(e))}</div>${meta?`<div class="prog" style="margin:0">${esc(meta)}</div>`:""}</div><div class="ebs"><button class="eb" type="button" data-pact="open" data-pid="${esc(e.id)}">到${esc(S.tab)}看</button></div></div>`}).join("")}</div>${canWrite&&db?`<button class="mb2 addev" type="button" data-pact="add" data-k="${esc(k)}">＋ 這天再記一筆${esc(S.tab)}</button>`:""}`;
 }
 function plGo(id){
   vSwitch("p");const e=PL.find(x=>x.id===id);if(!e)return;plCalTo(e.date);
@@ -4683,6 +5869,8 @@ function plBack(p){
 /* ---------- 按鈕、輸入 ---------- */
 if(PL_ON){
   const pv=$("pview");
+  ["pf-picb","pf-vidb"].forEach((b,i)=>$(b).addEventListener("click",()=>PIC.pick("",async f=>{const g=plGen;plPw++;try{const a=await PIC.prep(f);if(g===plGen)plPx=plPx.concat(a);else PIC.drop(a.map(x=>x.k))}finally{plPw--}$("pf-msg")&&/還在處理/.test($("pf-msg").textContent)&&($("pf-msg").textContent="");plPics()},"",i===1)));
+  $("pf-pics").addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-plx]");if(!b)return;ev.stopPropagation();const k=b.dataset.plx;PIC.drop([k]);plPx=plPx.filter(x=>x.k!==k);plPics()});
   pv.addEventListener("click",async ev=>{
     const t=ev.target;if(!t||!t.closest)return;
     if(ted){const x=t.closest("[data-ptx]");if(x){ev.preventDefault();ev.stopPropagation();plTextDlg(x.dataset.ptx);return}}
@@ -4812,7 +6000,7 @@ const norm=(snap,fn)=>snap.docs.map(d=>({id:d.id,...(d.data()||{})})).filter(fn)
   db.collection("views").onSnapshot(s=>{VW=norm(s,v=>typeof v.title==="string"&&!!v.title.trim()).sort((a,b)=>String(a.at||"").localeCompare(String(b.at||"")));renderViews();renderCfg()},()=>{});
   db.doc("settings/main").onSnapshot(s=>{const v=s.exists?s.data()||{}:{};if(typeof v.title==="string"&&v.title.trim())showTitle(v.title.trim())},()=>{});
   db.collection("dayorder").onSnapshot(s=>{const m={};s.docs.forEach(d=>{const v=d.data()||{};if(okDate(v.date)&&Array.isArray(v.ids))m[v.date]=v.ids.filter(x=>typeof x==="string")});DO=m;renderGrid();renderDetail()},fail);
-  db.collection("journal").onSnapshot(s=>{const m={};s.docs.forEach(d=>{const v=d.data()||{};if(okDate(v.date)&&typeof v.text==="string"&&v.text)m[v.date]=v.text});JR=m;renderGrid();loadJ();renderJMonth()},fail);
+  db.collection("journal").onSnapshot(s=>{jrSet(s.docs.map(d=>({...(d.data()||{}),id:d.id})));renderGrid();loadJ();renderJMonth();if(SQ.open)renderSearch()},fail);
   db.collection("dayx").onSnapshot(s=>{const m={};s.docs.forEach(d=>{const v=d.data()||{};if(okDate(v.date)&&typeof v.x==="boolean")m[v.date]=v.x});DX=m;renderGrid();renderDetail()},fail);
   db.collection("countdowns").onSnapshot(s=>{CD=norm(s,c=>c.title&&okDate(c.date)).sort((a,b)=>a.date.localeCompare(b.date));renderCD()},fail);
   db.collection("cats").onSnapshot(s=>{const m={};s.docs.forEach(d=>{m[d.id]=d.data()||{}});CATDB=m;buildCats();all()},fail);
@@ -4832,6 +6020,7 @@ const norm=(snap,fn)=>snap.docs.map(d=>({id:d.id,...(d.data()||{})})).filter(fn)
   db.doc("settings/plog").onSnapshot(s=>{const v=s.exists?s.data():null;PSET=v&&typeof v==="object"?v:null;frSw();plRender();renderDetail()},()=>{});
   db.doc("settings/plognotes").onSnapshot(s=>{const v=s.exists?s.data():null;PNOTES=v&&typeof v.text==="string"?v.text:"";plNotesIn()},()=>{});
   }
+  db.collection("pics").onSnapshot(s=>{PIC.set(s.docs.map(d=>({id:d.id,data:d.data()||{}})));picRq()},()=>{});
   db.collection("lists").onSnapshot(s=>{LS=norm(s,l=>typeof l.title==="string").sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)||String(a.at||"").localeCompare(String(b.at||"")));renderCL()},fail);
 })();
 }
@@ -4841,7 +6030,7 @@ const norm=(snap,fn)=>snap.docs.map(d=>({id:d.id,...(d.data()||{})})).filter(fn)
 .lwrap{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;visibility:hidden;pointer-events:none}
 .lwrap.on{visibility:visible;pointer-events:auto}
 .lwrap iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
-body.lmode>*:not(.lwrap):not(a){display:none!important}
+body.lmode>*:not(.lwrap):not(a):not(.picx){display:none!important}
 /* 改切換鈕：每一列右邊的 ↑ ↓ */
 #fdlg .fmv{display:flex;align-items:flex-end;gap:6px}
 #fdlg .fmv .vfl{flex:1 1 0;min-width:0}
@@ -4864,7 +6053,7 @@ body.lmode>*:not(.lwrap):not(a){display:none!important}
    切換鈕按「記帳本」就把它蓋上來，按其他的就收起來；兩邊用同一個資料庫，所以不會各存各的。 */
 (function(){
   "use strict";
-  var BUILD="03fde789c9";
+  var BUILD="2edbb61ba5";
   var wrap=null,fr=null,readyRes=null,readyP=null,isReady=false,shown=false;
   var make=function(){
     if(fr)return;
@@ -4892,6 +6081,9 @@ body.lmode>*:not(.lwrap):not(a){display:none!important}
     ready:function(){isReady=true;if(readyRes)readyRes(true);push()},
     whenReady:whenReady,
     names:push,
+    /* 圖片有變動、要顯示一行字：轉給記帳本那頁 */
+    pics:function(){var w=win();try{if(w&&w.__ledPics)w.__ledPics()}catch(_){}},
+    say:function(m){var w=win();try{if(w&&w.__ledToast)w.__ledToast(m)}catch(_){}},
     /* 完整備份用：記帳本自己的備份格式（跟 Claude 版「文的記帳」一樣，可以互相匯入） */
     snapshot:async function(){var w=await need();return w.__wen.snapshot()},
     importLedger:async function(o,mode){var w=await need();return w.__ledImport(o,mode)}
@@ -4929,15 +6121,40 @@ body.lmode>*:not(.lwrap):not(a){display:none!important}
       if((!L.isEmpty()||(L.hasLedger&&L.hasLedger()))&&!arm){arm=true;rb.textContent="再按一次：整個換成備份的內容";clearTimeout(t);t=setTimeout(function(){arm=false;rb.textContent=RL},5000);return}
       arm=false;clearTimeout(t);rb.textContent=RL;mode="replace";f.value="";f.click();
     });
-    var BAD="這個檔案不是完整備份（.json），沒有匯入。",FULL="存不下了：這台裝置的空間不夠。";
+    var BAD="這個檔案不是這裡的備份（.json 或 .zip），沒有匯入。",FULL="存不下了：這台裝置的空間不夠。";
     f.addEventListener("change",async function(){
       var file=f.files&&f.files[0];if(!file)return;
-      var o=null;try{o=JSON.parse(await file.text())}catch(_){o=null}
+      /* .zip：完整備份（裡面有 backup.json），或只有圖片和影片的備份 */
+      var o=null,full=false,Z=window.__pic;
+      var hd=new Uint8Array(await file.slice(0,2).arrayBuffer());
+      if(hd[0]===0x50&&hd[1]===0x4b){
+        if(!Z){st.textContent=BAD;return}
+        try{o=await Z.zipBase(file)}catch(_){st.textContent=BAD;return}
+        full=!!o;
+      }
+      if(hd[0]===0x50&&hd[1]===0x4b&&!full){
+        if(mode!=="merge"){st.textContent="只有圖片和影片的備份，請用「合併匯入」放回來。這次沒有匯入，資料沒有動。";return}
+        if(!Z.can()){st.textContent="這個瀏覽器不能存圖片和影片（可能是無痕模式），沒有匯入。";return}
+        if(L.isEmpty()){st.textContent="這台還沒有行事曆的資料。請先合併匯入行事曆的備份，再放圖片和影片，才知道要放在哪一天。";return}
+        st.textContent="圖片和影片匯入中…";
+        try{
+          var zr=await Z.takeZip(file,function(i,n){if(i%5===1||i===n)st.textContent="圖片和影片匯入中 "+i+"／"+n+"…"});L.importPics(zr.add);
+          st.textContent=[zr.full?"放回 "+Z.cntN(zr.full-zr.vid,zr.vid)+"。":"沒有新的圖片或影片。",zr.had?"有 "+zr.had+" 個原本就在，沒有重複放。":"",zr.lost?"有 "+zr.lost+" 個找不到原本的行程、紀錄或帳，沒有放。":"",zr.bad?"有 "+zr.bad+" 個讀不出來。":""].join("");
+        }catch(e){st.textContent=e&&e.code==="quota_exceeded"?FULL:e&&e.code==="idb"?"圖片和影片存不進這台裝置，沒有匯入。":BAD}
+        return;
+      }
+      if(!full){try{o=JSON.parse(await file.text())}catch(_){o=null}}
       /* 一個檔案可能有：行事曆（events…）、記帳本（ledger），或只有記帳本（wen-money 格式） */
       var isCal=!!o&&Array.isArray(o.events),isLed=!!o&&(o.app==="wen-money"||o.app==="money-book")&&isObj(o.docs);
       var led=isCal?(isObj(o.ledger)?o.ledger:null):(isLed?o:null);
       if(!isCal&&!isLed){st.textContent=BAD;return}
-      var out=[];
+      var out=[],PC=Z,pr=null;
+      /* 圖片先放進這台的圖片庫，再把資料放進來 */
+      if(isCal&&PC&&Array.isArray(o.pics)&&o.pics.length){
+        try{pr=await PC.takeIn(o,function(i,n){if(i%5===1||i===n)st.textContent="圖片和影片匯入中 "+i+"／"+n+"…"})}
+        catch(e){st.textContent=e&&e.code==="quota_exceeded"?FULL:"圖片存不進這台裝置，沒有匯入。";return}
+        delete o.picdata;
+      }
       if(isCal){
         try{
           var r=L.importBackup(o,mode);
@@ -4956,6 +6173,18 @@ body.lmode>*:not(.lwrap):not(a){display:none!important}
           else out.push(n.added+n.updated+n.removed?"記帳本已合併：新增 "+n.added+"、更新 "+n.updated+"、刪除 "+n.removed+" 筆資料。":"記帳本：備份裡沒有新的東西。");
         }catch(e){var c=e&&e.code;out.push(c==="quota_exceeded"?"記帳本存不下了：這台裝置的空間不夠。":c==="format"?"記帳本的資料格式不對，記帳本沒有匯入。":"記帳本還沒準備好，記帳本沒有匯入，請等一下再匯入一次。")}
       }else out.push("（這個備份裡沒有記帳本的資料，記帳本沒有動。）");
+      if(isCal&&PC&&Array.isArray(o.pics)&&o.pics.length){
+        if(full){
+          try{
+            await new Promise(function(r){setTimeout(r,80)});
+            var fz=await PC.takeZip(file,function(i,n){if(i%5===1||i===n)st.textContent=out.join("")+"圖片和影片匯入中 "+i+"／"+n+"…"},true);
+            out.push(fz.full?"放進 "+PC.cntN(fz.full-fz.vid,fz.vid)+"。":"",fz.bad?"有 "+fz.bad+" 個讀不出來。":"");
+          }catch(e){out.push(e&&e.code==="quota_exceeded"?"圖片和影片沒有全部放進來：這台裝置的空間不夠。":"圖片和影片沒有放進來，請再匯入一次。")}
+        }
+        var less=o.pics.filter(function(x){return x&&!PC.hasBytes(x.id)}).length;
+        out.push(pr&&pr.full?"放進 "+pr.full+" 張圖片。":"");
+        if(less)out.push("有 "+less+" 個圖片或影片這裡只有小圖；要看原檔，請在另一邊按「含圖片和影片的完整備份」，再到這裡合併匯入。");
+      }
       st.textContent=out.join("");
     });
   }
@@ -4972,7 +6201,7 @@ body.lmode>*:not(.lwrap):not(a){display:none!important}
     if(stEl)stEl.textContent=info.on?"（開著）":"";
     if(!info.on){
       var keepVal=$("sytok")?$("sytok").value:"";
-      body.innerHTML='<p class="hint" style="margin-top:0">想讓電腦和手機用同一份資料就開這個；不開也可以正常使用，資料只存在這台。行事曆和記帳本會一起同步。資料會先加密，再存到你自己的 GitHub 帳號，別人看不到內容。</p>'+
+      body.innerHTML='<p class="hint" style="margin-top:0">想讓電腦和手機用同一份資料就開這個；不開也可以正常使用，資料只存在這台。行事曆和記帳本會一起同步（圖片和影片不會）。資料會先加密，再存到你自己的 GitHub 帳號，別人看不到內容。</p>'+
         '<ol class="syol"><li>沒有 GitHub 帳號的話，先到 <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a> 免費註冊。</li>'+
         '<li>按「建立金鑰」→ Expiration 選「No expiration」→ 拉到最下面按「Generate token」→ 複製 <b>ghp_</b> 開頭那一長串。</li>'+
         '<li>貼到下面，按「開始同步」。另一台裝置要貼<b>同一串</b>金鑰。</li></ol>'+
@@ -4983,7 +6212,7 @@ body.lmode>*:not(.lwrap):not(a){display:none!important}
       return;
     }
     var err=s.state==="error"||s.state==="offline";
-    body.innerHTML='<p class="hint" style="margin-top:0">這台已經開了同步（行事曆和記帳本一起）：有網路時會自動同步；離線時改的東西，連上網路後會自動傳上去。</p>'+
+    body.innerHTML='<p class="hint" style="margin-top:0">這台已經開了同步（行事曆和記帳本一起）：有網路時會自動同步；離線時改的東西，連上網路後會自動傳上去。圖片和影片不會跟著同步：要搬到另一台，用下面「備份」的「含圖片和影片的完整備份」，再到那台按「合併匯入」。</p>'+
       '<p class="symain'+(s.state==="error"?" syerr":"")+'" id="symsg" role="status">'+esc(line)+'</p>'+
       (s.code==="decrypt"?'<p class="hint">請在這台改貼跟另一台<b>一樣</b>的金鑰（先按「這台停止同步」再貼）。如果確定雲端的資料不要了，才按「用這台的資料蓋掉雲端」。</p>':"")+
       '<div class="bkb"><button type="button" class="mb2" id="synow">立刻同步</button><button type="button" class="mb2" id="sycopy">複製金鑰（給另一台用）</button><button type="button" class="mb2" id="syoff">'+(offArm?"再按一次：這台停止同步":"這台停止同步")+'</button>'+
