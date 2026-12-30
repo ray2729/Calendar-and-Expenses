@@ -18,6 +18,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
+/* 每天項目的順序 */
+.cfgdo li>span:first-child{color:var(--mute);font-variant-numeric:tabular-nums;text-align:center}.cfgdo[data-off] li{opacity:.45}
+.cfgdo small{display:block;color:var(--mute);font-size:calc(12.5px*var(--fz,1));line-height:1.5;overflow-wrap:anywhere}
+.evtop{gap:8px;flex-wrap:wrap;align-items:center}
+.evtop .dfree{flex:1 1 auto;color:var(--mute);font-size:calc(13px*var(--fz,1))}
+.dors{border-top:1px solid var(--line)}
+.dor{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 4px;align-items:center;min-height:56px;padding:4px 0;border-bottom:1px solid var(--line);background:var(--paper)}
+.dor.on{position:relative;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.22);border-radius:10px;border-color:transparent}
+.dog{display:flex;align-items:center;justify-content:center;width:44px;height:48px;color:var(--mute);font-size:20px;line-height:1;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dor.on .dog{cursor:grabbing;color:var(--ink)}
+.dor .ti{overflow-wrap:anywhere}
+.dor .ra{display:flex;gap:2px}
+.dor .ra .x{min-width:40px;min-height:44px}
+.dor .ra .x:disabled{opacity:.25;cursor:default}
 /* VOICE everyday: a student's own planner
    IDEA the month spread of a paper 手帳, events stuck on as washi tape, errands ticked in pencil
    PICTURE the month grid itself, tapes running across days, small ticks for errands
@@ -983,13 +997,13 @@ body:not(.pmode) #pview{display:none!important}
     var N={},put2=function(c,id,d){(N[c]=N[c]||{})[id]=clone(d)};
     ["events","chores","maybe","undated","countdowns","lists","views","blocks","fevents","fcountdowns"].forEach(function(c){(Array.isArray(o[c])?o[c]:[]).forEach(function(x){if(x&&x.id){var d=Object.assign({},x);delete d.id;put2(c,x.id,d)}})});
     (Array.isArray(o.journal)?o.journal:[]).forEach(function(j){if(j&&j.date){var ji=typeof j.id==="string"&&/^\d{4}-\d\d-\d\d(_[A-Za-z0-9]{1,20})?$/.test(j.id)&&j.id.slice(0,10)===j.date?j.id:j.date,jd={date:j.date,text:j.text||""};if(typeof j.title==="string"&&j.title)jd.title=j.title.slice(0,60);put2("journal",ji,jd)}});
-    (Array.isArray(o.dayorder)?o.dayorder:[]).forEach(function(j){if(j&&j.date)put2("dayorder",j.date,{date:j.date,ids:Array.isArray(j.ids)?j.ids:[]})});
+    (Array.isArray(o.dayorder)?o.dayorder:[]).forEach(function(j){if(j&&j.date)put2("dayorder",j.date,Object.assign({date:j.date,ids:Array.isArray(j.ids)?j.ids:[]},j.free===true?{free:true,auto:(Array.isArray(j.auto)?j.auto:[]).filter(function(x){return typeof x==="string"})}:{}))});
     (Array.isArray(o.dayx)?o.dayx:[]).forEach(function(j){if(j&&j.date)put2("dayx",j.date,{date:j.date,x:!!j.x})});
     (Array.isArray(o.fdayx)?o.fdayx:[]).forEach(function(j){if(j&&j.date)put2("fdayx",j.date,{date:j.date,x:!!j.x})});
     if(isObj(o.cats))Object.keys(o.cats).forEach(function(k){put2("cats",k,o.cats[k])});
     if(o.settings&&typeof o.settings.title==="string")put2("settings","main",{title:o.settings.title});
     if(o.layout&&Array.isArray(o.layout.cards)){var lc=o.layout.cards.filter(function(x){return typeof x==="string"&&x}).slice(0,80);if(lc.length){var ld={cards:lc};if(isObj(o.layout.hide))ld.hide=o.layout.hide;if(isObj(o.layout.name))ld.name=o.layout.name;if(typeof o.layout.at==="string"&&o.layout.at)ld.at=o.layout.at;put2("settings","layout",ld)}}
-    if(isObj(o.prefs)){var pf={};if(typeof o.prefs.dayStart==="number"&&o.prefs.dayStart>=0&&o.prefs.dayStart<=6)pf.dayStart=Math.round(o.prefs.dayStart);if(o.prefs.weekStart===0||o.prefs.weekStart===1)pf.weekStart=o.prefs.weekStart;var mi=Number(o.prefs.maxItems);if(Number.isInteger(mi)&&mi>=1&&mi<=10)pf.maxItems=mi;["xMark","chNum","jrMark","picMark","outMon"].forEach(function(k){if(typeof o.prefs[k]==="boolean")pf[k]=o.prefs[k]});if(Object.keys(pf).length)put2("settings","prefs",pf)}
+    if(isObj(o.prefs)){var pf={};if(typeof o.prefs.dayStart==="number"&&o.prefs.dayStart>=0&&o.prefs.dayStart<=6)pf.dayStart=Math.round(o.prefs.dayStart);if(o.prefs.weekStart===0||o.prefs.weekStart===1)pf.weekStart=o.prefs.weekStart;var mi=Number(o.prefs.maxItems);if(Number.isInteger(mi)&&mi>=1&&mi<=10)pf.maxItems=mi;var dg=(Array.isArray(o.prefs.dayGrp)?o.prefs.dayGrp:[]).filter(function(g){return isObj(g)&&/^g[a-z0-9]{1,16}$/.test(String(g.id))&&typeof g.n==="string"&&!!g.n.trim()}).slice(0,20).map(function(g){return {id:String(g.id),n:g.n.trim().slice(0,20),c:(Array.isArray(g.c)?g.c:[]).filter(function(x){return typeof x==="string"&&!!x}).slice(0,40),imp:g.imp===true,kw:String(g.kw||"").slice(0,40),done:g.done!==false,later:g.later===true}});if(Array.isArray(o.prefs.dayGrp))pf.dayGrp=dg;var dk=["n","d","l"].concat(dg.map(function(g){return g.id})),dr=(Array.isArray(o.prefs.dayOrd)?o.prefs.dayOrd:typeof o.prefs.dayOrd==="string"?o.prefs.dayOrd.split(""):[]).filter(function(x,i,l){return dk.indexOf(x)>=0&&l.indexOf(x)===i});if(dr.length)pf.dayOrd=dr;if(isObj(o.prefs.dayGn)){var dn={};["n","d","l"].forEach(function(x){if(typeof o.prefs.dayGn[x]==="string"&&o.prefs.dayGn[x].trim())dn[x]=o.prefs.dayGn[x].trim().slice(0,20)});pf.dayGn=dn}["xMark","chNum","jrMark","picMark","outMon","dayMix"].forEach(function(k){if(typeof o.prefs[k]==="boolean")pf[k]=o.prefs[k]});if(Object.keys(pf).length)put2("settings","prefs",pf)}
     if(isObj(o.texts)){var tx={txt:{},off:{}};if(isObj(o.texts.txt))Object.keys(o.texts.txt).forEach(function(k){var v=o.texts.txt[k];if(typeof v==="string"&&v)tx.txt[k]=v.slice(0,200)});if(isObj(o.texts.off))Object.keys(o.texts.off).forEach(function(k){if(o.texts.off[k])tx.off[k]=true});if(Object.keys(tx.txt).length||Object.keys(tx.off).length)put2("settings","texts",tx)}
     /* 朋友行事曆的設定（名稱、類別、區塊、格子） */
     if(isObj(o.friends)){var fo=o.friends,fr={};
@@ -1284,6 +1298,11 @@ body:not(.pmode) #pview{display:none!important}
 .evs1{font-size:calc(13px*var(--fz,1));color:var(--mute);line-height:1.5}
 .ev:not(.cl) .evs1,.ev.cl .evb,.ev.cl>.ebs,.ev.cl>.mvs{display:none}
 .evn{margin:2px 0 6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
+/* 這一項有圖片或影片：標題後面放一個看得清楚的標示 */
+.ptag{display:inline-flex;align-items:center;gap:4px;margin:2px 0 2px 8px;padding:0 8px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:calc(12.5px*var(--fz,1));font-weight:600;line-height:22px;vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums;text-decoration:none}
+.ptag svg{flex:0 0 auto;width:14px;height:14px}
+.ptag b{font-size:10px;font-weight:400;line-height:1}
+.ptag svg~b{margin-left:4px}
 /* 搜尋圖片 */
 .srpg{padding:8px 0 10px;border-top:1px solid var(--line)}
 .srpg:first-child{border-top:0}
@@ -1394,6 +1413,7 @@ body:not(.pmode) #pview{display:none!important}
 .pbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:90;width:min(420px,calc(100vw - 32px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 10px 12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:calc(14px*var(--fz,1));line-height:1.5}
 .pbar[hidden],.pbar button[hidden]{display:none!important}
 .pbar button{min-height:40px;padding:0 14px;border:1px solid currentColor;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}
+.pbar.ask{grid-template-columns:1fr 1fr;padding-bottom:12px}.pbar.ask .pbt{grid-column:1/-1;min-height:0;padding:2px 4px 6px 0}.pbar.ask .pbg{background:var(--bg);color:var(--ink);border-color:var(--bg)}
 .pbt{min-height:40px;display:flex;align-items:center;font-variant-numeric:tabular-nums}
 .pbl{grid-column:1/-1;height:4px;margin-right:6px;border-radius:2px;background:color-mix(in srgb,currentColor 28%,transparent);overflow:hidden}
 .pbl b{display:block;height:100%;width:0;background:currentColor;transition:width .2s}
@@ -1407,7 +1427,7 @@ body:not(.pmode) #pview{display:none!important}
 (function(){
   "use strict";
   var CLOUD=false,GCK="cae-pic-gc",IDBN="cae-pics";
-  var MAXPX=2.4e6,MAXLONG=5e6,MAXB=620*1024,TH=168,MAXTH=11000,MANY=30,MANYV=5;
+  var MAXPX=2.4e6,MAXLONG=5e6,MAXB=620*1024,TH=168,MAXTH=11000,SHOW=60,LONG=10;
   var P={},THS={},HAVE={},hooks={},A=null,D=null,can=false,busy=false,lastN=0,PREP={},prepN=0,loaded=false,refreshT=0;
   var isObj=function(v){return !!v&&typeof v==="object"&&!Array.isArray(v)};
   var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})};
@@ -1424,7 +1444,7 @@ body:not(.pmode) #pview{display:none!important}
     return {id:id,ps:ps,of:d.of,at:typeof d.at==="string"?d.at:"",n:num(d.n),w:num(d.w),h:num(d.h),b:num(d.b),a:okA(d.a),tk:okTk(d.tk)?d.tk:"",dy:okD(d.dy)?d.dy:"",th:okTh(d.th)?d.th:"",v:d.v==="mp4"?"mp4":"",s:d.v==="mp4"?num(d.s):0};
   };
   var say=function(m,u){try{if(hooks.say)hooks.say(m,u||null)}catch(_){}};
-  var refresh=function(){clearTimeout(refreshT);refreshT=setTimeout(function(){try{if(hooks.refresh)hooks.refresh()}catch(e){console.error(e)}},30)};
+  var lastR=0,refresh=function(){clearTimeout(refreshT);refreshT=setTimeout(function(){lastR=Date.now();try{if(hooks.refresh)hooks.refresh()}catch(e){console.error(e)}},busy?Math.max(30,lastR+3000-Date.now()):30)};
   var sizeT=function(b){return b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB"};
 
   /* 幾張圖片、幾部影片：文字都從這裡出來 */
@@ -1517,19 +1537,21 @@ body:not(.pmode) #pview{display:none!important}
     return libP;
   };
   var newId=function(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-  /* 影片要處理一陣子：畫面上放一條進度，可以按停止 */
-  var bar=null,ctl=null;
+  /* 影片、很多張圖片要處理一陣子：畫面上放一條進度，可以按停止；中途斷掉，可以從沒加的那一張繼續 */
+  var bar=null,ctl=null,goOn=null;
   var barShow=function(m,p,stop){
     if(!bar){
       bar=document.createElement("div");bar.className="pbar picx";bar.id="pbar";
-      bar.innerHTML='<span class="pbt" role="status"></span><button type="button">停止</button><i class="pbl" aria-hidden="true"><b></b></i>';
+      bar.innerHTML='<span class="pbt" role="status"></span><button type="button" class="pbg" hidden>繼續加</button><button type="button" class="pbs">停止</button><i class="pbl" aria-hidden="true"><b></b></i>';
       document.body.appendChild(bar);
-      bar.querySelector("button").addEventListener("click",function(){if(!ctl)return;ctl.off=true;try{if(ctl.stop)ctl.stop()}catch(_){}});
+      bar.querySelector(".pbg").addEventListener("click",function(){var f=goOn;goOn=null;barHide();if(f)f()});
+      bar.querySelector(".pbs").addEventListener("click",function(){if(goOn){goOn=null;barHide();return}if(!ctl)return;ctl.off=true;try{if(ctl.stop)ctl.stop()}catch(_){}});
     }
-    bar.hidden=false;var t=bar.querySelector(".pbt");if(t.textContent!==m)t.textContent=m;
-    bar.querySelector("b").style.width=Math.round((p||0)*100)+"%";bar.querySelector("button").hidden=!stop;
+    goOn=null;bar.hidden=false;bar.classList.remove("ask");bar.querySelector(".pbg").hidden=true;bar.querySelector(".pbs").textContent="停止";bar.querySelector(".pbl").hidden=false;var t=bar.querySelector(".pbt");if(t.textContent!==m)t.textContent=m;
+    bar.querySelector("b").style.width=Math.round((p||0)*100)+"%";bar.querySelector(".pbs").hidden=!stop;
   };
-  var barHide=function(){if(bar)bar.hidden=true};
+  var again=function(m,f){barShow(m,0,true);bar.classList.add("ask");bar.querySelector(".pbg").hidden=false;bar.querySelector(".pbs").textContent="不用了";bar.querySelector(".pbl").hidden=true;goOn=f};
+  var barHide=function(){if(bar&&!goOn)bar.hidden=true};
   var thumbOf=function(im,w,h){
     var side=Math.min(w,h),t=paint(im,TH,TH,Math.round((w-side)/2),Math.round((h-side)/2),side,side),th=t.toDataURL("image/jpeg",.6);
     if(th.length>MAXTH)th=t.toDataURL("image/jpeg",.42);if(th.length>MAXTH)th=t.toDataURL("image/jpeg",.28);return th;
@@ -1590,31 +1612,40 @@ body:not(.pmode) #pview{display:none!important}
     return id;
   };
   var why=function(e){var c=e&&e.code;return c==="quota_or_state"||c==="quota_exceeded"?"圖片和影片的空間滿了，請先刪掉一些，再把「最近刪除」清空。":c==="unsupported_type"?String(e.message||"這種檔案不能放。"):c==="rate_limited"?"加得太快了，等一下再試。":CLOUD?"上傳沒有成功，請確認網路後再試一次。":"沒有存成功，請再試一次。"};
+  var full=function(e){var c=e&&e.code;return c==="quota_or_state"||c==="quota_exceeded"};
+  /* 不限張數、不限部數，一個一個來。onOne 回 false（沒存成）或按了停止，就停在那一個；left＝還沒加的 */
   var shrinkAll=async function(files,onOne){
-    var r={bad:0,over:0,overV:0,why:[],mute:0},vids=files.filter(isVid),pics=files.filter(function(f){return !isVid(f)}),k=0,q=0;
-    if(pics.length>MANY)r.over=1;if(vids.length>MANYV)r.overV=1;
-    pics=pics.slice(0,MANY);vids=vids.slice(0,MANYV);files=files.filter(function(f){return pics.indexOf(f)>=0||vids.indexOf(f)>=0});
-    for(var i=0;i<files.length;i++){
-      var p=null;
-      if(isVid(files[i])){
-        k++;try{p=await film(files[i],vids.length>1?" "+k+"／"+vids.length:"")}catch(e){r.why.push(whyV(e));if(e&&e.code==="vstop")break;continue}
-        if(p.mute)r.mute++;
-      }else{
-        q++;say(pics.length>1?"圖片處理中 "+q+"／"+pics.length+"…":"圖片處理中…");
-        try{if(!isImg(files[i]))throw err("decode");p=await shrink(files[i]);p.tk=await takenOf(files[i])}catch(_){r.bad++;continue}
+    var r={bad:0,why:[],mute:0,left:[],stop:false,err:null},nv=files.filter(isVid).length,np=files.length-nv,k=0,q=0,big=np>=LONG,lock=null,my=null;
+    try{if(big&&navigator.wakeLock)lock=await navigator.wakeLock.request("screen")}catch(_){}
+    try{
+      for(var i=0;i<files.length;i++){
+        var p=null;
+        if(isVid(files[i])){
+          k++;try{p=await film(files[i],nv>1?" "+k+"／"+nv:"")}catch(e){if(e&&e.up){r.err=e;r.left=files.slice(i);break}r.why.push(whyV(e));if(e&&e.code==="vstop"){r.stop=true;r.left=files.slice(i+1);break}continue}
+          if(p.mute)r.mute++;
+        }else{
+          q++;
+          if(big){if(!my||ctl!==my)my=ctl={off:false,stop:null};barShow("加圖片 "+q+"／"+np+"，先不要關掉這一頁",(q-1)/np,true)}
+          else say(np>1?"圖片處理中 "+q+"／"+np+"…":"圖片處理中…");
+          try{if(!isImg(files[i]))throw err("decode");p=await shrink(files[i]);p.tk=await takenOf(files[i])}catch(_){r.bad++;p=null}
+          if(!p)continue;
+        }
+        if((await onOne(p))===false){r.left=files.slice(i);break}
+        if(my&&my.off){r.stop=true;r.left=files.slice(i+1);break}
       }
-      await onOne(p);
-    }
+    }finally{if(my){if(ctl===my)ctl=null;barHide()}try{if(lock)lock.release()}catch(_){}}
     return r;
   };
-  var tail=function(r){return (r.bad?"有 "+r.bad+" 個檔案不是圖片或打不開，沒有加。":"")+r.why.filter(function(x,i,a){return a.indexOf(x)===i}).join("")+(r.mute?"有 "+r.mute+" 部影片的聲音讀不到，只存了畫面。":"")+(r.over?"一次最多 "+MANY+" 張，其他的請再加一次。":"")+(r.overV?"影片一次最多 "+MANYV+" 部，其他的請再加一次。":"")};
+  var tail=function(r){return (r.bad?"有 "+r.bad+" 個檔案不是圖片或打不開，沒有加。":"")+r.why.filter(function(x,i,a){return a.indexOf(x)===i}).join("")+(r.mute?"有 "+r.mute+" 部影片的聲音讀不到，只存了畫面。":"")+(r.stop&&!r.why.length?"已停止。":"")+(r.left&&r.left.length?"還有 "+cntN(r.left.filter(function(f){return !isVid(f)}).length,r.left.filter(isVid).length)+"沒有加。":"")};
   var add=async function(of,files,day){
     files=[].slice.call(files||[]);if(!files.length||!OF.test(of))return 0;
     if(!can||!hooks.db||!hooks.db()){say("現在不能加圖片或影片。");return 0}
     if(busy){say("上一批還在處理，等一下再加。");return 0}
-    busy=true;var ok=0,okV=0,e0=null,r={bad:0,why:[]};
-    try{r=await shrinkAll(files,async function(p){if(e0)return;try{await store(of,p,day);if(p.v)okV++;else ok++}catch(e){e0=e}})}finally{busy=false}
-    say((ok+okV?"加好 "+cntN(ok,okV)+"。":"")+(e0?why(e0):"")+tail(r)||"沒有加到圖片或影片。");
+    busy=true;var ok=0,okV=0,e0=null,r={bad:0,why:[],left:[]};
+    try{r=await shrinkAll(files,async function(p){try{await store(of,p,day);if(p.v)okV++;else ok++;return true}catch(e){e0=e;return false}})}finally{busy=false;refresh()}
+    e0=e0||r.err;
+    var m=(ok+okV?"加好 "+cntN(ok,okV)+"。":"")+(e0?why(e0):"")+tail(r)||"沒有加到圖片或影片。";
+    if(e0&&!full(e0)&&files.length>1&&r.left.length)again(m,function(){add(of,r.left,day)});else say(m);
     return ok+okV;
   };
   /* 還沒存檔的表單：先縮好放著，存檔之後再掛上去 */
@@ -1622,17 +1653,19 @@ body:not(.pmode) #pview{display:none!important}
     files=[].slice.call(files||[]);var out=[];if(!files.length)return out;
     if(!can){say("現在不能加圖片或影片。");return out}
     if(busy){say("上一批還在處理，等一下再加。");return out}
-    busy=true;var r={bad:0,why:[]};
-    try{r=await shrinkAll(files,async function(p){var k="k"+(++prepN);PREP[k]=p;out.push({k:k,th:p.th,v:p.v||"",s:p.s||0})})}finally{busy=false}
-    say((out.length?nameT(out)+"放好了，按儲存就會一起存。":"")+tail(r)||"沒有加到圖片或影片。");
+    busy=true;var r={bad:0,why:[],left:[]};
+    try{r=await shrinkAll(files,async function(p){var k="k"+(++prepN);PREP[k]=p;out.push({k:k,th:p.th,v:p.v||"",s:p.s||0})})}finally{busy=false;refresh()}
+    say((out.length?nameT(out)+"放好了，按儲存就會一起存。":"")+(r.err?why(r.err):"")+tail(r)||"沒有加到圖片或影片。");
     return out;
   };
   var drop=function(ks){(ks||[]).forEach(function(k){var p=PREP[k];delete PREP[k];if(p&&p.v)undo(p)})};
   var attach=async function(of,ks){
     var l=(ks||[]).filter(function(k){return PREP[k]}),ps=l.map(function(k){return PREP[k]}),ok=0,e0=null;if(!l.length||!OF.test(of))return 0;
     if(!can||!hooks.db||!hooks.db()){say("內容存好了，但是"+nameT(ps)+"沒有存成功。");return 0}
-    for(var i=0;i<l.length;i++){if(l.length>1)say(nameT(ps)+"儲存中 "+(i+1)+"／"+l.length+"…");try{await store(of,PREP[l[i]]);delete PREP[l[i]];ok++}catch(e){e0=e;break}}
-    if(e0)say("內容存好了，但是有 "+cnt(ps.slice(ok))+"沒存到："+why(e0));else say("已儲存，加了 "+cnt(ps)+"。");
+    var big=l.length>=LONG,was=busy;if(big)busy=true;
+    for(var i=0;i<l.length;i++){if(big)barShow(nameT(ps)+"儲存中 "+(i+1)+"／"+l.length+"，先不要關掉這一頁",i/l.length,false);else if(l.length>1)say(nameT(ps)+"儲存中 "+(i+1)+"／"+l.length+"…");try{await store(of,PREP[l[i]]);delete PREP[l[i]];ok++}catch(e){e0=e;break}}
+    if(big){busy=was;barHide();refresh()}
+    if(e0){var m="內容存好了，但是有 "+cnt(ps.slice(ok))+"沒存到："+why(e0),lk=l.slice(ok),lp=ps.slice(ok);if(full(e0))say(m);else again(m,function(){lk.forEach(function(k,j){PREP[k]=lp[j]});attach(of,lk)})}else say("已儲存，加了 "+cnt(ps)+"。");
     return ok;
   };
 
@@ -1660,10 +1693,12 @@ body:not(.pmode) #pview{display:none!important}
   var LST=[],tiles=function(ids,from,to){if(from===0)LST=ids.slice();return ids.slice(from,to).map(function(id,k){return P[id]?tile(P[id],from+k,ids.length,[P[id].of],"",1):""}).join("")};
   var tile=function(p,i,n,ofs,day,ls){var t=thumb(p.id);return '<button type="button" class="pth" data-pic="view" data-id="'+esc(p.id)+'" data-of="'+esc(ofs.join(" "))+'"'+(day?' data-day="'+esc(day)+'"':"")+(ls?' data-ls="1"':"")+' aria-label="'+(p.v?"看影片 ":"看圖片 ")+(i+1)+'（共 '+n+' '+(p.v?"個":"張")+'）">'+(t?'<img src="'+esc(t)+'" alt="" decoding="async">':'<span class="pno" aria-hidden="true">'+(p.v?"影片":"圖片")+'</span>')+badge(p)+'</button>'};
   /* o.day 只要那一天的；o.clr 後面加「刪除全部圖片」 */
+  var MORE={};
   var strip=function(ofs,o){
     o=o||{};ofs=Array.isArray(ofs)?ofs:[ofs];var l=only(ofs,o.day);if(!l.length)return "";
     var at=' data-of="'+esc(ofs.join(" "))+'"'+(o.day?' data-day="'+esc(o.day)+'"':"");
-    return '<div class="pics">'+l.map(function(p,i){return tile(p,i,l.length,ofs,o.day)}).join("")+'</div>'+(o.clr?'<div class="pcxs"><button type="button" class="pcx get" data-pic="get"'+at+'>下載'+nameT(l)+'</button>'+(can&&hooks.canWrite&&hooks.canWrite()?'<button type="button" class="pcx" data-pic="clr"'+at+'>'+clrT(l)+'</button>':"")+'</div>':"");
+    var mk=ofs.join(" ")+"|"+(o.day||""),hid=l.length>SHOW+12&&!MORE[mk]?l.length-SHOW:0;
+    return '<div class="pics">'+(hid?l.slice(0,SHOW):l).map(function(p,i){return tile(p,i,l.length,ofs,o.day)}).join("")+'</div>'+(hid?'<div class="pcxs"><button type="button" class="pcx get" data-pic="more" data-mk="'+esc(mk)+'">顯示其他 '+hid+' '+unit(l)+'（共 '+l.length+'）</button></div>':"")+(o.clr?'<div class="pcxs"><button type="button" class="pcx get" data-pic="get"'+at+'>下載'+nameT(l)+'</button>'+(can&&hooks.canWrite&&hooks.canWrite()?'<button type="button" class="pcx" data-pic="clr"'+at+'>'+clrT(l)+'</button>':"")+'</div>':"");
   };
   var clrT=function(l){var v=vN(l);return l.length<2?(v?"刪除這部影片":"刪除這張圖片"):v&&v<l.length?"刪除全部（"+cnt(l)+"）":"刪除全部 "+cnt(l)};
   /* 按一次先問，再按一次才刪；刪掉的放「最近刪除」 */
@@ -1693,6 +1728,7 @@ body:not(.pmode) #pview{display:none!important}
     var a=b.dataset.pic;
     if(a==="view"){ev.preventDefault();open(String(b.dataset.of||"").split(" "),b.dataset.id,null,b.dataset.day,b.dataset.ls==="1"?LST.slice():null)}
     else if(a==="clr"){ev.preventDefault();clrAll(b)}
+    else if(a==="more"){ev.preventDefault();MORE[b.dataset.mk]=1;refresh()}
     else if(a==="get"){ev.preventDefault();getOpen(String(b.dataset.of||"").split(" "),b.dataset.day||"",null)}
     else if(a==="add"){ev.preventDefault();pick(b.dataset.of,null,b.dataset.day,b.dataset.vd==="1")}
   });
@@ -1876,16 +1912,17 @@ body:not(.pmode) #pview{display:none!important}
   };
   /* 先把檔案準備好，按下去就能馬上存（手機的分享選單要在按的當下打開） */
   var getPrep=async function(my){
-    var L=getList();
+    var L=getList(),lot=L.length>SHOW;
+    if(lot){L.forEach(function(p){my.files[p.id]=hasAll(p)?{late:p.v?2:1}:false});getDraw(true);return}
     for(var i=0;i<L.length;i++){
       if(gs!==my)return;var p=L[i],f=null;
       /* 線上的影片、分段的影片比較大：按下載的時候才去拿 */
-      if(p.v&&(CLOUD||p.ps)){my.files[p.id]=hasAll(p)?{late:1}:false;getDraw(true);continue}
+      if(p.v&&(CLOUD||p.ps)){my.files[p.id]=hasAll(p)?{late:2}:false;getDraw(true);continue}
       try{f=await filesOf(p,my.cap)}catch(_){f=null}
       if(gs!==my)return;my.files[p.id]=f||false;getDraw(true);
     }
   };
-  var canShare=function(f){try{return !CLOUD&&!!f&&!!navigator.canShare&&matchMedia("(pointer:coarse)").matches&&navigator.canShare({files:[f.late?new File(["x"],"a.mp4",{type:"video/mp4"}):f]})}catch(_){return false}};
+  var canShare=function(f){try{return !CLOUD&&!!f&&!!navigator.canShare&&matchMedia("(pointer:coarse)").matches&&navigator.canShare({files:[f.late?new File(["x"],f.late>1?"a.mp4":"a.jpg",{type:f.late>1?"video/mp4":"image/jpeg"}):f]})}catch(_){return false}};
   var getDraw=function(light){
     var L=getList();if(!L.length){getClose();return}
     var picked=L.filter(function(p){return gs.sel[p.id]}),n=picked.length,wait=picked.some(function(p){return gs.files[p.id]===undefined}),lost=picked.filter(function(p){return gs.files[p.id]===false}).length,ok=n-lost;
@@ -1918,7 +1955,7 @@ body:not(.pmode) #pview{display:none!important}
     try{
       var dl=await window.claude.use("downloads");if(!dl){getMsg("這個畫面不能下載。");return}
       if(how==="zip"){
-        getMsg("壓縮中…");var z=zipper(),used={},big=vN(L);
+        getMsg("壓縮中…");var z=zipper(),used={},big=vN(L)||n>20;
         for(var i=0;i<n;i++){if(gs!==my)return;if(big)getMsg("壓縮中 "+(i+1)+"／"+n+"…");var fi=await real(i),inf=infoOf(L[i],my.cap),q=inf.d.split("-").map(Number);
           for(var g=0;g<fi.length;g++){var nm=fi[g].name,k=2;while(used[nm])nm=fi[g].name.replace(/(\.\w+)$/," ("+(k++)+")$1");used[nm]=1;await z.add(nm,fi[g],new Date(q[0],q[1]-1,q[2],12,0,Math.min(59,i)))}}
         var f0=infoOf(L[0],my.cap),name=[my.day||f0.d,clean(f0.k,8),clean(f0.t,24),n+" "+U].filter(Boolean).join(" ")+".zip";
@@ -2068,6 +2105,7 @@ body:not(.pmode) #pview{display:none!important}
     can:function(){return can&&(!hooks.canWrite||hooks.canWrite())},
     set:set,list:list,strip:strip,btn:btn,thumb:thumb,badge:badge,cntN:cntN,count:function(ofs){return list(ofs).length},
     /* 清單上的一行字：「圖片 3 張・影片 1 部」 */
+    nums:function(ofs,day){var l=only(Array.isArray(ofs)?ofs:[ofs],day||""),v=vN(l);return [l.length-v,v]},
     tally:function(ofs,day){var l=only(Array.isArray(ofs)?ofs:[ofs],day||""),v=vN(l),n=l.length-v;return [n?"圖片 "+n+" 張":"",v?"影片 "+v+" 部":""].filter(Boolean).join("・")},
     /* 給一串編號：幾張圖片、幾部影片，叫什麼 */
     cntOf:function(ids){return cnt(ids.map(function(i){return P[i]}).filter(Boolean))},nameOf:function(x){return nameT(Array.isArray(x)?x.map(function(i){return P[i]}).filter(Boolean):list(x))},
@@ -2189,7 +2227,7 @@ const isRange=e=>!!(e.end&&e.end!==e.start);
 const isChore=e=>catOf(e)==="chore";
 const tBucket=e=>(isRange(e)||["holiday","bday"].includes(catOf(e)))?0:(/^\d/.test(String(e.time||""))?1:(isChore(e)?3:2));
 const byDay=(a,b)=>(tBucket(a)-tBucket(b))||String(a.time||"").localeCompare(String(b.time||""));
-let DO={};
+let DO={},DF=new Map(),dayEd="",DRG=null;
 /* 一天裡的順序：整天的在最上面；有時間的一律照時間排；
    沒時間的可以用 ↑↓ 插在有時間的中間，會一直跟在「它前面那個有時間的項目」後面；
    新加的、沒排過的沒時間項目放最後（雜事再更後面） */
@@ -2198,6 +2236,8 @@ const canSwap=(a,b)=>!!a&&!!b&&((tBucket(a)===0)===(tBucket(b)===0))&&!(isTimed(
 const sortDay=(list,k)=>{
   const ids=Array.isArray(DO[k])?DO[k]:[],pos=e=>{const i=ids.indexOf(e.id);return i<0?1e6:i};
   const base=list.slice().sort(byDay),bi=new Map(base.map((e,i)=>[e,i]));
+  /* 自己排的那幾天：照排好的順序；後來才加的放最後 */
+  if(DF.has(k))return base.sort((a,b)=>(pos(a)-pos(b))||(bi.get(a)-bi.get(b)));
   const top=base.filter(e=>tBucket(e)===0).sort((a,b)=>(pos(a)-pos(b))||(bi.get(a)-bi.get(b)));
   const rest=base.filter(e=>tBucket(e)!==0);
   const timed=rest.filter(isTimed).sort((a,b)=>(tAnchor(a)-tAnchor(b))||(pos(a)-pos(b))||(bi.get(a)-bi.get(b)));
@@ -2253,7 +2293,7 @@ let PL=[],PLRAW={},PSET=null,PNOTES="",pmode=false,plSC=null,plSK,plEd=null,plWh
 let db=null,canWrite=true,lastDel=null,tTimer=0;
 const FOLDK="cae-cal-fold";
 let FOLD={};try{FOLD=JSON.parse(localStorage.getItem(FOLDK)||"{}")||{}}catch(_){FOLD={}}
-let BK=[],bkRaw=[],onBlocks=l=>{BK=bkRaw=l},pfN=0,pfQ=Promise.resolve(),pfRaw=null,TEXTS=null,renderBlocks=()=>{},ted=false,CELL={x:1,c:1,j:1,p:1,o:1,n:3};
+let BK=[],bkRaw=[],onBlocks=l=>{BK=bkRaw=l},pfN=0,pfQ=Promise.resolve(),pfRaw=null,TEXTS=null,renderBlocks=()=>{},ted=false,CELL={x:1,c:1,j:1,p:1,d:["n","d","l"],g:[],gn:{},m:0,o:1,n:3},gEdit=null;
 /* 可以自己改的字：TXD 記原本的字；改過的存在 settings/texts 的 txt，藏起來的存在 off（每台裝置都一樣） */
 const TXD={};
 const tReg=(k,d,o)=>{if(!TXD[k])TXD[k]={d,...o}},tOff=k=>!!(TEXTS&&TEXTS.off&&TEXTS.off[k]),tStr=k=>{const v=TEXTS&&TEXTS.txt&&TEXTS.txt[k];return typeof v==="string"&&v?v:TXD[k].d};
@@ -2278,6 +2318,7 @@ const setStatus=t=>{status.textContent=t;status.hidden=!t};
 
 /* 前後月份的日子：lead＝這個月 1 號前面有幾格，tail＝月底後面有幾格 */
 const JPIC=`<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.25" y="2.25" width="13.5" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.2" cy="6" r="1.3" fill="currentColor"/><path d="M2 12.2l3.9-3.7 2.3 2.1 2.6-2.8 3.4 3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const picTag=(o,d)=>{const [n,v]=PIC.nums(o,d);return n||v?`<span class="ptag" role="img" aria-label="有 ${PIC.cntN(n,v)}">${n?JPIC+n+" 張":""}${v?`<b>▶</b>${v} 部`:""}</span>`:""};
 let PDAY=new Set();
 const jmMark=k=>{const j=(JR[k]||plHas(k))&&CELL.j,p=CELL.p&&PDAY.has(k);return j||p?`<span class="jm">${p?`<span title="有圖片或影片" role="img" aria-label="有圖片或影片">${JPIC}</span>`:""}${j?`<span title="有紀錄" role="img" aria-label="有紀錄">✎</span>`:""}</span>`:""};
 const outOK=k=>!!CELL.o&&k>=RANGE_MIN&&k<=RANGE_MAX;
@@ -2355,7 +2396,17 @@ const hasOv=k=>Object.prototype.hasOwnProperty.call(DX,k);
 const hasX=(k,list)=>hasOv(k)?DX[k]:(k<today&&dayLeft(list,k)===0);
 let HID=new Set();
 const vis=e=>!HID.has(catOf(e));
-const doneLast=(list,k)=>[...list.filter(e=>!isDone(e,k)),...list.filter(e=>isDone(e,k))];
+const GK=["n","d","l"],DAYG={n:"還沒做的",d:"做完的",l:"改到別天的（↪）"};
+/* 自己新增的分組、組的順序：不管資料從哪裡來，都先整理成看得懂的樣子 */
+const grpClean=a=>{const seen=new Set();return (Array.isArray(a)?a:[]).filter(g=>g&&typeof g==="object"&&/^g[a-z0-9]{1,16}$/.test(String(g.id))&&typeof g.n==="string"&&g.n.trim()&&!seen.has(g.id)&&seen.add(g.id)).slice(0,20).map(g=>({id:g.id,n:g.n.trim().slice(0,20),c:(Array.isArray(g.c)?g.c:[]).filter(x=>typeof x==="string"&&x).slice(0,40),imp:g.imp===true,kw:String(g.kw||"").trim().slice(0,40),done:g.done!==false,later:g.later===true}))};
+const ordClean=(o,gs)=>{const has=[...GK,...gs.map(g=>g.id)],a=(Array.isArray(o)?o:typeof o==="string"?[...o]:[]).filter((x,i,l)=>has.includes(x)&&l.indexOf(x)===i);GK.forEach(x=>{if(!a.includes(x))a.push(x)});return [...gs.map(g=>g.id).filter(x=>!a.includes(x)),...a]};
+const gnClean=o=>{const r={};GK.forEach(k=>{const v=o&&typeof o==="object"&&typeof o[k]==="string"?o[k].trim().slice(0,20):"";if(v)r[k]=v});return r};
+const grpOf=k=>CELL.g.find(g=>g.id===k),grpName=k=>{const g=grpOf(k);return g?g.n:CELL.gn[k]||DAYG[k]};
+const grpHit=(g,e)=>(!g.c.length||g.c.includes(catOf(e)))&&(!g.imp||!!e.important)&&(!g.kw||g.kw.toLowerCase().split(/[\s,，、]+/).filter(Boolean).some(w=>(e.title+" "+(e.note||"")).toLowerCase().includes(w)));
+/* 這一項放哪一組：先看自己新增的分組（照順序，第一個符合的），都不符合才看做完了沒 */
+const dayKey=(e,k)=>{const s=isLater(e)?"l":isDone(e,k)?"d":"n";for(const id of CELL.d){const g=grpOf(id);if(g&&(s!=="d"||g.done)&&(s!=="l"||g.later)&&grpHit(g,e))return id}return s};
+const dayRank=(e,k)=>CELL.m||DF.has(k)?0:CELL.d.indexOf(dayKey(e,k));
+const doneLast=(list,k)=>{const m=list.map(e=>dayRank(e,k));return CELL.d.flatMap((_,r)=>list.filter((e,i)=>m[i]===r))};
 const tentTxt=e=>e.tentative?(!e.fromMaybe&&["fun","bday","holiday"].includes(catOf(e))?"不一定會去":"不一定會做"):"";
 const isDone=(e,k)=>Array.isArray(e.doneDays)&&e.doneDays.includes(k);
 const AUTO_PEND=new Set(["major","school","chore","work","fun"]);
@@ -2601,7 +2652,7 @@ function loadJ(){
 }
 function jrRow(r){
   const h=jrHead(r),of="jr/"+r.id,on=EVO.has(of);
-  return `<div class="ev jrr${on?"":" cl"}" data-jid="${esc(r.id)}"><span class="jrk" aria-hidden="true">✎</span><div>${evHead(of,on,"",`<div class="ti">${esc(h.t)}</div>`,esc([h.b?"有內文":"",PIC.tally(of)].filter(Boolean).join("・")))}<div class="evb">${h.b?`<div class="evn">${esc(h.b)}</div>`:""}${PIC.strip(of,{clr:1})}</div></div>${canWrite?`<div class="ebs"><button class="eb" type="button" data-act="jr-edit" data-id="${esc(r.id)}">編輯</button>${PIC.btn(of,"eb","")}<button class="eb del" type="button" data-act="jr-del" data-id="${esc(r.id)}">刪除</button></div>`:""}</div>`;
+  return `<div class="ev jrr${on?"":" cl"}" data-jid="${esc(r.id)}"><span class="jrk" aria-hidden="true">✎</span><div>${evHead(of,on,"",`<div class="ti">${esc(h.t)}${picTag(of)}</div>`,esc(h.b?"有內文":""))}<div class="evb">${h.b?`<div class="evn">${esc(h.b)}</div>`:""}${PIC.strip(of,{clr:1})}</div></div>${canWrite?`<div class="ebs"><button class="eb" type="button" data-act="jr-edit" data-id="${esc(r.id)}">編輯</button>${PIC.btn(of,"eb","")}<button class="eb del" type="button" data-act="jr-del" data-id="${esc(r.id)}">刪除</button></div>`:""}</div>`;
 }
 /* 刪掉一則：字和它的圖片一起放進「最近刪除」，按「復原」會一起回來 */
 async function jrDel(id){
@@ -2644,7 +2695,62 @@ $("dinfo").addEventListener("click",ev=>{
   evSet(h,h.getAttribute("aria-expanded")!=="true");evTopSync();
 });
 $("dinfo").addEventListener("keydown",ev=>{const h=ev.target;if(!h||!h.classList||!h.classList.contains("evh")||(ev.key!=="Enter"&&ev.key!==" "))return;ev.preventDefault();evSet(h,h.getAttribute("aria-expanded")!=="true");evTopSync()});
+/* ---------- 某一天自己排：拖 ≡ 或按 ↑↓，不管時間、有沒有做完；只影響那一天 ---------- */
+const dayAll=()=>doneLast(sortDay(inst(Number(sel.slice(0,4))).filter(e=>covers(e,sel)),sel),sel);
+const dayRaw=k=>Array.isArray(DO[k])?{date:k,ids:DO[k],...(DF.has(k)?{free:true,auto:DF.get(k)}:{}),at:new Date().toISOString()}:null;
+const daySave=(k,ids,free,msg)=>{
+  if(!db||!canWrite)return;const prev=dayRaw(k),auto=DF.has(k)?DF.get(k):DO[k]||[],d={date:k,ids,...(free?{free:true,auto}:{}),at:new Date().toISOString()};
+  DO={...DO,[k]:ids};DF=new Map(DF);if(free)DF.set(k,auto);else DF.delete(k);renderGrid();renderDetail();
+  write(()=>db.doc("dayorder/"+k).set(d));toast(msg,prev?{path:"dayorder/"+k,data:prev}:{path:"dayorder/"+k,del:true});
+};
+/* ids＝看得到的項目從上到下；藏起來的類別跟在原本前面那一項後面 */
+const dayFree=ids=>{
+  const k=sel,first=!DF.has(k),all=dayAll().map(e=>e.id),out=ids.slice();
+  all.forEach((id,i)=>{if(out.includes(id))return;let p=i-1;while(p>=0&&!out.includes(all[p]))p--;out.splice(p<0?0:out.indexOf(all[p])+1,0,id)});
+  daySave(k,out,true,first?`${md(k)} 改成自己排的順序。`:`${md(k)} 的順序改好了。`);
+};
+const dorRows=list=>`<div class="dors">${list.map((e,i)=>`<div class="dor" data-id="${esc(e.id)}"><span class="dog" aria-hidden="true">≡</span><div><div class="tm">${dot(catOf(e))}${esc(timeLabel(e))}${isLater(e)?`・↪ 改到 ${md(e.later.to)}`:""}</div><div class="ti ${isDone(e,sel)?"done":""} ${isLater(e)?"later":""}">${esc(e.title)}</div></div><span class="ra"><button class="x" type="button" data-dom="-1" ${i?"":"disabled"} aria-label="把「${esc(e.title)}」往上移">↑</button><button class="x" type="button" data-dom="1" ${i<list.length-1?"":"disabled"} aria-label="把「${esc(e.title)}」往下移">↓</button></span></div>`).join("")}</div>`;
+const dorTop=(n,de)=>de?`<div class="evtop"><span class="dfree">拖 ≡ 或按 ↑↓，怎麼排都可以，只影響這一天。</span><button type="button" class="mb2" id="dodone">完成</button></div>`:n>1?`<div class="evtop">${DF.has(sel)?`<span class="dfree">這天是自己排的順序</span>${canWrite?`<button type="button" class="mb2" id="doauto">改回自動排</button>`:""}`:""}${canWrite?`<button type="button" class="mb2" id="doed">↕ 排順序</button>`:""}<button type="button" class="mb2" id="evall">全部展開</button></div>`:"";
+$("dinfo").addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.id==="doed"){dayEd=sel;editing=null;copying=null;adding=null;latering=null;renderDetail();const f=$("dodone");if(f)try{f.focus({preventScroll:true})}catch(_){}return}
+  if(b.id==="dodone"){dayEd="";renderDetail();const f=$("doed");if(f)try{f.focus({preventScroll:true})}catch(_){}return}
+  if(b.id==="doauto"){daySave(sel,DF.get(sel)||[],false,`${md(sel)} 改回自動排。`);return}
+  if(b.dataset.dom){
+    const row=b.closest(".dor"),v=Number(b.dataset.dom),ids=[...$("dinfo").querySelectorAll(".dor")].map(r=>r.dataset.id),i=ids.indexOf(row.dataset.id),j=i+v;if(i<0||j<0||j>=ids.length)return;
+    [ids[i],ids[j]]=[ids[j],ids[i]];const id=row.dataset.id;dayFree(ids);
+    const r=[...$("dinfo").querySelectorAll(".dor")].find(x=>x.dataset.id===id),f=r&&(r.querySelector(`[data-dom="${v}"]:not(:disabled)`)||r.querySelector("[data-dom]:not(:disabled)"));if(f)try{f.focus({preventScroll:true})}catch(_){}
+  }
+});
+{
+  const place=()=>{
+    const d=DRG,row=d.row;let top=row.getBoundingClientRect().top-d.ty;const want=d.py-d.off,h=row.offsetHeight;
+    for(let n=0;n<200;n++){
+      const p=row.previousElementSibling,x=row.nextElementSibling;
+      if(p&&want<p.getBoundingClientRect().top+p.offsetHeight/2){top-=p.offsetHeight;row.parentElement.insertBefore(p,x);continue}
+      if(x&&want+h>x.getBoundingClientRect().top+x.offsetHeight/2){top+=x.offsetHeight;row.parentElement.insertBefore(x,row);continue}
+      break;
+    }
+    d.ty=want-top;row.style.transform=`translateY(${d.ty}px)`;
+  };
+  const loop=()=>{if(!DRG)return;const y=DRG.py,H=window.innerHeight,s=y<120?-Math.min(14,(120-y)/6):y>H-110?Math.min(14,(y-H+110)/6):0;if(s){window.scrollBy(0,s);place()}DRG.raf=requestAnimationFrame(loop)};
+  const end=()=>{
+    const d=DRG;if(!d)return;DRG=null;cancelAnimationFrame(d.raf);d.row.classList.remove("on");d.row.style.transform="";
+    const ids=[...d.row.parentElement.children].map(r=>r.dataset.id);
+    if(ids.join("|")!==d.ids.join("|"))dayFree(ids);else if(d.again)renderDetail();
+  };
+  $("dinfo").addEventListener("pointerdown",ev=>{
+    const g=ev.target.closest&&ev.target.closest(".dog");if(!g||DRG||!ev.isPrimary||(ev.pointerType==="mouse"&&ev.button!==0))return;ev.preventDefault();
+    const row=g.closest(".dor");DRG={row,id:ev.pointerId,py:ev.clientY,off:ev.clientY-row.getBoundingClientRect().top,ty:0,ids:[...row.parentElement.children].map(r=>r.dataset.id),again:false,raf:0};
+    row.classList.add("on");DRG.raf=requestAnimationFrame(loop);
+  });
+  window.addEventListener("pointermove",ev=>{if(DRG&&ev.pointerId===DRG.id){DRG.py=ev.clientY;place()}});
+  ["pointerup","pointercancel"].forEach(t=>window.addEventListener(t,ev=>{if(DRG&&ev.pointerId===DRG.id)end()}));
+  window.addEventListener("blur",end);
+  document.addEventListener("touchmove",ev=>{if(DRG&&ev.cancelable)ev.preventDefault()},{passive:false});
+}
 function renderDetail(){
+  if(DRG){DRG.again=true;return}
   const sy=Number(sel.slice(0,4)),L=inst(sy);
   const allDay=L.filter(e=>covers(e,sel)),hidN=allDay.filter(e=>!vis(e)).length;
   const list=doneLast(sortDay(allDay.filter(vis),sel),sel);
@@ -2658,9 +2764,10 @@ function renderDetail(){
     const nx=[...L,...inst(sy+1)].filter(e=>e.start>sel).sort((a,b)=>a.start<b.start?-1:1)[0];
     h+=hidN?"":`<p class="empty">這天沒有排定的事。${nx?`下一件：${md(nx.start)} ${wd(nx.start)} ${esc(nx.title)}`:""}</p>`;
   }else{
-    h+=(list.length>1?`<div class="evtop"><button type="button" class="mb2" id="evall">全部展開</button></div>`:"")+`<div class="evs">`+list.map((e,ix)=>{
+    const de=dayEd===sel&&canWrite&&!!db&&list.length>1;if(!de)dayEd="";
+    h+=dorTop(list.length,de)+(de?dorRows(list):"")+`<div class="evs">`+(de?[]:list).map((e,ix)=>{
       const dn=isDone(e,sel),ek=evKey(e,sel),eo=EVO.has(ek)||evBusy(e),pday=isRange(e)?sel:"";
-      const sum=[isPending(e)?"！尚未完成":"",e.important?"★ 超重要":"",tentTxt(e),isLater(e)?`↪ 改到 ${md(e.later.to)}（${wd(e.later.to)}）`:"",okDate(e.by)?`最晚 ${md(e.by)}（${wd(e.by)}）前`:"",e.note?"有備註":"",PIC.tally(evOfs(e),pday)].filter(Boolean).join("・");
+      const sum=[isPending(e)?"！尚未完成":"",e.important?"★ 超重要":"",tentTxt(e),isLater(e)?`↪ 改到 ${md(e.later.to)}（${wd(e.later.to)}）`:"",okDate(e.by)?`最晚 ${md(e.by)}（${wd(e.by)}）前`:"",e.note?"有備註":""].filter(Boolean).join("・");
       const extra=[isPending(e)?"！尚未完成":"",e.important?"★ 超重要":"",CAT[catOf(e)],tentTxt(e),isRec(e)?recTxt(e)+(e.until?`・到 ${md(e.until)}`:"")+(e.origin&&e.origin!==e.start?`・從 ${md(e.origin)} 移過來`:(e.moved?"・這次有調整":"")):"",
         isRange(e)?`活動期間 ${md(e.start)}–${md(e.end)}`:"",
         isRange(e)&&Array.isArray(e.attend)?(went(e,sel)?"這天有參加":"這天沒參加"):"",
@@ -2668,7 +2775,7 @@ function renderDetail(){
         isLater(e)?`↪ 改到 ${md(e.later.to)}（${wd(e.later.to)}）${e.later.note?"：這次"+e.later.note:""}`:"",
         Array.isArray(e.tries)&&e.tries.length?"之前試過："+e.tries.map(t=>md(t.date)+(t.note?" "+t.note:"")).join("；"):"",
         okDate(e.by)?`最晚 ${md(e.by)}（${wd(e.by)}）前要完成`:"",e.fr===true?"也放在"+frS().name:""].filter(Boolean).join("・");
-      let r=`<div class="ev${eo?"":" cl"}">${isLater(e)?`<span class="ltmark" role="img" aria-label="已改期" title="已改期">↪</span>`:`<input type="checkbox" data-act="ev-done" data-id="${esc(e.id)}" ${dn?"checked":""} ${canWrite?"":"disabled"} aria-label="完成，加刪除線">`}<div>${evHead(ek,eo,`<div class="tm">${dot(catOf(e))}${esc(timeLabel(e))}</div>`,`<div class="ti ${dn?"done":""} ${isLater(e)?"later":""}">${esc(e.title)}</div>`,esc(sum))}<div class="evb">${e.note?`<div class="evn">${esc(e.note)}</div>`:""}<div class="prog" style="margin:0">${esc(extra)}</div>${PIC.strip(evOfs(e),{clr:1,day:pday})}</div></div>${canWrite?`<div class="ebs"><button class="eb" type="button" data-act="ev-edit" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}">${editing&&editing.id===e.id&&editing.where!=="ag"?"收起":"編輯"}</button><button class="eb" type="button" data-act="ev-copy" data-id="${esc(e.id)}" data-k="${esc(e.start)}" data-t="${esc(e.time||"")}">${copying&&copying.id===e.id?"收起":"複製"}</button>${!isRec(e)&&!isRange(e)&&!dn&&!isLater(e)?`<button class="eb" type="button" data-act="ev-later" data-id="${esc(e.id)}">${latering&&latering.id===e.id?"收起":"改期"}</button>`:""}${PIC.btn(evOf(e),"eb","",isRange(e)?sel:"")}<button class="eb del" type="button" data-act="ev-del" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}" data-k="${esc(e.start)}">刪除</button></div>${list.length>1?`<div class="mvs"><button class="eb mv" type="button" data-act="ev-up" data-id="${esc(e.id)}" ${ix===0||isDone(list[ix-1],sel)!==dn||!canSwap(list[ix-1],e)?"disabled":""} aria-label="往上移">↑</button><button class="eb mv" type="button" data-act="ev-down" data-id="${esc(e.id)}" ${ix===list.length-1||isDone(list[ix+1],sel)!==dn||!canSwap(list[ix+1],e)?"disabled":""} aria-label="往下移">↓</button></div>`:""}`:""}</div>`;
+      let r=`<div class="ev${eo?"":" cl"}">${isLater(e)?`<span class="ltmark" role="img" aria-label="已改期" title="已改期">↪</span>`:`<input type="checkbox" data-act="ev-done" data-id="${esc(e.id)}" ${dn?"checked":""} ${canWrite?"":"disabled"} aria-label="完成，加刪除線">`}<div>${evHead(ek,eo,`<div class="tm">${dot(catOf(e))}${esc(timeLabel(e))}</div>`,`<div class="ti ${dn?"done":""} ${isLater(e)?"later":""}">${esc(e.title)}${picTag(evOfs(e),pday)}</div>`,esc(sum))}<div class="evb">${e.note?`<div class="evn">${esc(e.note)}</div>`:""}<div class="prog" style="margin:0">${esc(extra)}</div>${PIC.strip(evOfs(e),{clr:1,day:pday})}</div></div>${canWrite?`<div class="ebs"><button class="eb" type="button" data-act="ev-edit" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}">${editing&&editing.id===e.id&&editing.where!=="ag"?"收起":"編輯"}</button><button class="eb" type="button" data-act="ev-copy" data-id="${esc(e.id)}" data-k="${esc(e.start)}" data-t="${esc(e.time||"")}">${copying&&copying.id===e.id?"收起":"複製"}</button>${!isRec(e)&&!isRange(e)&&!dn&&!isLater(e)?`<button class="eb" type="button" data-act="ev-later" data-id="${esc(e.id)}">${latering&&latering.id===e.id?"收起":"改期"}</button>`:""}${PIC.btn(evOf(e),"eb","",isRange(e)?sel:"")}<button class="eb del" type="button" data-act="ev-del" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}" data-k="${esc(e.start)}">刪除</button></div>${list.length>1?`<div class="mvs"><button class="eb mv" type="button" data-act="ev-up" data-id="${esc(e.id)}" ${ix===0?"disabled":""} aria-label="往上移">↑</button><button class="eb mv" type="button" data-act="ev-down" data-id="${esc(e.id)}" ${ix===list.length-1?"disabled":""} aria-label="往下移">↓</button></div>`:""}`:""}</div>`;
       if(editing&&editing.id===e.id&&editing.where!=="ag")r+=editForm(e);
       if(copying&&copying.id===e.id)r+=copyForm();
       if(latering&&latering.id===e.id)r+=laterForm(e);
@@ -2695,7 +2802,7 @@ let agState={},AG_KEYS=[];
 const agKey=e=>isRow(e)?"w:"+e.id:e.id+"|"+e.start;
 function renderAgenda(){
   const ms=vy+"-"+pad2(vm+1);
-  const list=inst(vy).filter(e=>vis(e)&&!isRow(e)&&e.start.slice(0,7)<=ms&&endOf(e).slice(0,7)>=ms).sort(byDate);
+  const list=inst(vy).filter(e=>vis(e)&&!isRow(e)&&e.start.slice(0,7)<=ms&&endOf(e).slice(0,7)>=ms).sort((a,b)=>!CELL.m&&a.start===b.start&&isLater(a)!==isLater(b)?(CELL.d[0]==="l"?isLater(b)-isLater(a):isLater(a)-isLater(b)):byDate(a,b));
   const rec=EV.filter(e=>vis(e)&&isRow(e)&&e.start.slice(0,7)<=ms&&(!e.until||e.until.slice(0,7)>=ms));
   const el=$("agenda");
   if(!list.length&&!rec.length){el.innerHTML=`<p class="empty">這個月還沒有排定的事。</p>`;AG_KEYS=[];return}
@@ -2709,8 +2816,8 @@ function renderAgenda(){
     const ranged=e.end&&e.end!==e.start;
     const d=ranged?`${md(e.start)}–${pd(e.end).getDate()}`:md(e.start);
     const w=ranged?`${wd(e.start)}–${wd(e.end).slice(1)}`:wd(e.start);
-    const meta=[e.time,e.note,Array.isArray(e.attend)?"有參加 "+e.attend.map(md).join("、"):"",tentTxt(e),isRec(e)?recTxt(e):"",isLater(e)?"↪ 改到 "+md(e.later.to)+(e.later.note?"："+e.later.note:""):"",okDate(e.by)?"最晚 "+md(e.by)+" 前":"",picN(evOfs(e))].filter(Boolean).map(esc).join("・");
-    return `<div class="ag ${endOf(e)<today?"past":""}${o?"":" col"}" data-agk="${esc(agKey(e))}" tabindex="0" role="button" aria-expanded="${o}"><div><div class="d">${d}</div><div class="w">${w}</div></div><div><div class="t"${done?' style="text-decoration:line-through;color:var(--mute);font-weight:400"':""}>${car(o)}${dot(catOf(e))}${e.important?"★ ":""}${esc(e.title)}</div>${meta?`<div class="m">${meta}</div>`:""}</div>${canWrite?`<span class="ra"><button class="x" type="button" data-act="ag-edit" data-id="${esc(e.id)}" aria-label="編輯">✎</button><button class="x" type="button" data-act="ag-del" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}" data-k="${esc(e.start)}" aria-label="刪除">×</button></span>`:"<span></span>"}</div>${agEd(e)}`;
+    const meta=[e.time,e.note,Array.isArray(e.attend)?"有參加 "+e.attend.map(md).join("、"):"",tentTxt(e),isRec(e)?recTxt(e):"",isLater(e)?"↪ 改到 "+md(e.later.to)+(e.later.note?"："+e.later.note:""):"",okDate(e.by)?"最晚 "+md(e.by)+" 前":""].filter(Boolean).map(esc).join("・");
+    return `<div class="ag ${endOf(e)<today?"past":""}${o?"":" col"}" data-agk="${esc(agKey(e))}" tabindex="0" role="button" aria-expanded="${o}"><div><div class="d">${d}</div><div class="w">${w}</div></div><div><div class="t"${done?' style="text-decoration:line-through;color:var(--mute);font-weight:400"':""}>${car(o)}${dot(catOf(e))}${e.important?"★ ":""}${esc(e.title)}${picTag(evOfs(e))}</div>${meta?`<div class="m">${meta}</div>`:""}</div>${canWrite?`<span class="ra"><button class="x" type="button" data-act="ag-edit" data-id="${esc(e.id)}" aria-label="編輯">✎</button><button class="x" type="button" data-act="ag-del" data-id="${esc(e.id)}" data-o="${esc(e.origin||"")}" data-k="${esc(e.start)}" aria-label="刪除">×</button></span>`:"<span></span>"}</div>${agEd(e)}`;
   };
   AG_KEYS=[...rec,...list].map(agKey);
   el.innerHTML=`<div class="agctl"><button class="mb2" type="button" data-agall="1">全部展開</button><button class="mb2" type="button" data-agall="0">全部收起</button></div>`+rec.map(recRow).join("")+list.map(agRow).join("");
@@ -3360,6 +3467,7 @@ ${bkEdit.err?`<p class="err">${esc(bkEdit.err)}</p>`:""}<div class="bkb"><button
       if(a==="cfg-cx"){prefsWrite({xMark:el.checked},el.checked?"過去的日子會打 ╳。":"不再顯示 ╳，手動打的都還記著。");return}
       if(a==="cfg-cc"){prefsWrite({chNum:el.checked},el.checked?"格子裡會顯示雜事的數量。":"格子裡不再顯示雜事的數量。");return}
       if(a==="cfg-co"){prefsWrite({outMon:el.checked},el.checked?"月曆前後會淡淡地顯示上個月、下個月的日子。":"月曆只顯示這個月。");return}
+      if(a==="cfg-dm"){prefsWrite({dayMix:el.checked},el.checked?"每天的項目全部照時間排。":"每天的項目分組排。");return}
       if(a==="cfg-cp"){prefsWrite({picMark:el.checked},el.checked?"有圖片或影片的日子會有記號。":"格子裡不再顯示圖片的記號，圖片都還在。");return}
       if(a==="cfg-cj"){prefsWrite({jrMark:el.checked},el.checked?"有寫紀錄的日子會有 ✎。":"格子裡不再顯示 ✎，紀錄都還在。");return}
       if(a==="cfg-cn"){prefsWrite({maxItems:Number(el.value)},`每格最多顯示 ${el.value} 個行程。`);return}
@@ -3381,6 +3489,20 @@ ${bkEdit.err?`<p class="err">${esc(bkEdit.err)}</p>`:""}<div class="bkb"><button
       h+=`<h4>一天從幾點開始算</h4><select class="cfgsel" data-act="cfg-day" aria-label="一天從幾點開始算" ${dis}>${[0,1,2,3,4,5,6].map(x=>`<option value="${x}" ${x===DAY_START_H?"selected":""}>${pad2(x)}:00</option>`).join("")}</select><p class="hint">這個時間以前，還算前一天。例如選 03:00，凌晨 2 點還算昨天。</p>`;
       h+=`<h4>一週從哪天開始</h4><select class="cfgsel" data-act="cfg-wk" aria-label="一週從哪天開始" ${dis}><option value="0" ${WEEK_START===0?"selected":""}>週日</option><option value="1" ${WEEK_START===1?"selected":""}>週一</option></select>`;
       h+=`<h4>月曆格子裡要顯示什麼</h4><div class="vcats">${ck2("cfg-cx",CELL.x,"過去日子的 ╳")}${ck2("cfg-cc",CELL.c,"雜事的數量")}${ck2("cfg-cj",CELL.j,"有寫紀錄的 ✎")}${ck2("cfg-cp",CELL.p,"有圖片、影片的記號")}${ck2("cfg-co",CELL.o,"前後月份的日子（淡淡的）")}</div><label class="vfl">每格最多顯示幾個行程${sel2("cfg-cn",CELL.n,[1,2,3,4,5,6,8,10].map(n=>[n,n+" 個"]),"每格最多顯示幾個行程")}</label>`;
+      {
+        const cond=g=>[g.c.map(c=>CAT[c]).filter(Boolean).join("、"),g.imp?"★ 超重要":"",g.kw?`有「${g.kw}」`:"",g.done?"":"做完的不算",g.later?"改到別天的也算":""].filter(Boolean).join("・"),L=CELL.d,off=!canWrite||CELL.m;
+        const form=()=>{const d=gEdit.d;return `<div class="vwf" role="group" aria-label="分組"><label class="vfl">分組的名稱<input data-gf="n" maxlength="20" value="${esc(d.n)}" placeholder="例如：重要的事、聚餐"></label>
+<div class="vfl">哪些項目放進這一組<span class="vfh">下面至少選一種；選兩種以上，要全部符合</span></div>
+<div class="vfl">類別<span class="vfh">可以勾好幾個</span></div><div class="vcats">${CATS.map(c=>`<label class="vck"><input type="checkbox" data-gf="cat" value="${esc(c.key)}" ${d.c.includes(c.key)?"checked":""}>${dot(c.key)}${esc(c.name)}</label>`).join("")}</div>
+<label class="vck"><input type="checkbox" data-gf="imp" ${d.imp?"checked":""}>有標 ★ 超重要的</label>
+<label class="vfl">名稱或備註裡有的字<input data-gf="kw" maxlength="40" value="${esc(d.kw)}" placeholder="可以不填；好幾個字用空格分開"></label>
+<label class="vck"><input type="checkbox" data-gf="done" ${d.done?"checked":""}>做完的也放這一組</label>
+<label class="vck"><input type="checkbox" data-gf="later" ${d.later?"checked":""}>改到別天的也放這一組</label>
+${gEdit.err?`<p class="err">${esc(gEdit.err)}</p>`:""}<div class="bkb"><button class="mb2" type="button" data-act="cfg-gs" ${dis}>${gEdit.id?"儲存":"新增這一組"}</button><button class="mb2" type="button" data-act="cfg-gc">取消</button>${gEdit.id?`<button class="mb2" type="button" data-act="cfg-gd" ${dis}>刪除這一組</button>`:""}</div></div>`};
+        h+=`<h4>每天項目的順序</h4><ul class="rows cfgl cfgdo"${CELL.m?' data-off="1"':""}>`+L.map((g,i)=>{const n=grpName(g),x=grpOf(g);return ed("$g-"+g)?edRow("名稱",20):`<li><span aria-hidden="true">${i+1}</span><span>${esc(n)}${x?`<span class="cmtag">自己新增</span><small>${esc(cond(x))}</small>`:""}</span><span class="ra"><button class="x" type="button" data-act="cfg-do" data-k="${g}" data-v="-1" ${i&&!off?"":"disabled"} aria-label="把「${esc(n)}」往上移">↑</button><button class="x" type="button" data-act="cfg-do" data-k="${g}" data-v="1" ${i<L.length-1&&!off?"":"disabled"} aria-label="把「${esc(n)}」往下移">↓</button><button class="x" type="button" data-act="${x?"cfg-ge":"cfg-name"}" data-k="${x?g:"$g-"+g}" aria-label="${x?`改「${esc(n)}」這一組`:`改「${esc(n)}」的名稱`}" ${dis}>✎</button></span></li>`}).join("")+`</ul>`;
+        h+=gEdit?form():`<div class="bkb"><button class="mb2" type="button" data-act="cfg-ga" ${dis}>＋ 新增分組</button>${CELL.g.length||CELL.m||Object.keys(CELL.gn).length||L.join("")!=="ndl"?`<button class="mb2" type="button" data-act="cfg-gr" ${dis}>恢復原本的</button>`:""}</div>`;
+        h+=`${ck2("cfg-dm",CELL.m,"不分組，全部照時間排")}<p class="hint">排在 1 的會在最上面，月曆格子和點開某一天都一樣；同一組裡面照時間排。只想改某一天的話，點開那天按「↕ 排順序」，每一項都能自由移動。</p>`;
+      }
       h+=`<h4>字的大小（只改這台）</h4>${sel2("cfg-fz",UI.fz||"m",[["s","小"],["m","一般"],["l","大"]],"字的大小","")}`;
       if(LDOK)h+=`<h4>淺色或深色（只改這台）</h4>${sel2("cfg-th",UI.th||"auto",[["auto","跟著裝置"],["light","淺色"],["dark","深色"]],"淺色或深色","")}`;
       h+=`<h4>要顯示哪些區塊</h4><p class="hint" style="margin:0 0 6px">勾起來的才會顯示，藏起來的資料都還在。要換位置，也可以按上面的「↕ 調整順序」，或按住區塊標題拖曳。</p><ul class="rows cfgl">`+
@@ -3398,12 +3520,15 @@ ${bkEdit.err?`<p class="err">${esc(bkEdit.err)}</p>`:""}<div class="bkb"><button
       if(a==="vw-more"){VWMORE[b.dataset.id]=(VWMORE[b.dataset.id]||30)+30;renderViews();return}
       if(a==="vw-cancel"){vwClose();return}
       if(a==="cfg-cancel"){cfgEdit=null;renderCfg();return}
+      if(a==="cfg-gc"){gEdit=null;renderCfg();return}
       if(!canWrite||!db)return;
       if(a==="vw-new"){vwOpen(null,"cfg");return}
       if(a==="vw-edit"){vwOpen(b.dataset.id,"card");return}
       if(a==="vw-save"){await vwSave();return}
       if(a==="vw-del"){if(vwEdit&&vwEdit.id)await vwDel(vwEdit.id);return}
       if(a==="cfg-name"){
+        if(k.slice(0,3)==="$g-"){const g=k.slice(3);gEdit=null;vwEdit=null;bkEdit=null;cfgEdit={k,v:CELL.gn[g]||"",ph:DAYG[g]};renderCfg();renderViews();renderBlocks();const i=$("cfgbody").querySelector('[data-cf="name"]');if(i)try{i.focus({preventScroll:true})}catch(_){}return}
+        gEdit=null;
         if(isView(k)){vwOpen(k.slice(5),"card");return}
         if(isBlk(k)){bkOpen(k.slice(4),"","card");return}
         cfgEdit=k==="$title"?{k,v:appTitle,ph:""}:{k,v:LAYOUT&&LAYOUT.name&&LAYOUT.name[k]||"",ph:DEFNAME[k]||""};vwEdit=null;bkEdit=null;renderCfg();renderViews();renderBlocks();
@@ -3412,6 +3537,7 @@ ${bkEdit.err?`<p class="err">${esc(bkEdit.err)}</p>`:""}<div class="bkb"><button
       }
       if(a==="cfg-save"&&cfgEdit){
         const t=String(cfgEdit.v||"").trim(),k0=cfgEdit.k;
+        if(k0.slice(0,3)==="$g-"){const g=k0.slice(3),m={...CELL.gn};if(t&&t!==DAYG[g])m[g]=t.slice(0,20);else delete m[g];cfgEdit=null;try{document.activeElement.blur()}catch(_){}prefsWrite({dayGn:m},m[g]?"已修改名稱。":"已改回原本的名稱。");renderCfg();return}
         if(k0==="$title"){
           if(!t){cfgEdit.err="名稱不能空白。";renderCfg();return}
           const prev=appTitle;
@@ -3421,6 +3547,26 @@ ${bkEdit.err?`<p class="err">${esc(bkEdit.err)}</p>`:""}<div class="bkb"><button
         const o=curLayout();if(t&&t!==DEFNAME[k0])o.name[k0]=t.slice(0,20);else delete o.name[k0];
         cfgEdit=null;saveLayout(o,t?"已修改名稱。":"已改回原本的名稱。");return;
       }
+      if(a==="cfg-do"){
+        const o=CELL.d.slice(),i=o.indexOf(k),j=i+Number(b.dataset.v);if(i<0||j<0||j>=o.length)return;
+        [o[i],o[j]]=[o[j],o[i]];const v=Number(b.dataset.v);prefsWrite({dayOrd:o},`每天的順序：${o.map(g=>grpName(g).replace("（↪）","")).join(" → ")}。`);
+        const q=x=>$("cfgbody").querySelector(`[data-act="cfg-do"][data-k="${k}"][data-v="${x}"]:not(:disabled)`),f=q(v)||q(-v);if(f)try{f.focus({preventScroll:true})}catch(_){}
+        return;
+      }
+      if(a==="cfg-ga"||a==="cfg-ge"){
+        const g=a==="cfg-ge"?grpOf(k):null;if(a==="cfg-ge"&&!g)return;if(!g&&CELL.g.length>=20){toast("分組最多 20 個，請先刪掉一些。",null);return}
+        gEdit={id:g?g.id:"",d:g?{...g,c:g.c.slice()}:{n:"",c:[],imp:false,kw:"",done:true,later:false},err:""};cfgEdit=null;vwEdit=null;bkEdit=null;renderCfg();renderViews();renderBlocks();
+        const i=$("cfgbody").querySelector('[data-gf="n"]');if(i)try{i.focus({preventScroll:true})}catch(_){}
+        return;
+      }
+      if(a==="cfg-gs"&&gEdit){
+        const d=gEdit.d,n=String(d.n).trim(),kw=String(d.kw).trim();try{document.activeElement.blur()}catch(_){}
+        gEdit.err=!n?"請先寫分組的名稱。":!d.c.length&&!d.imp&&!kw?"請至少選一種條件：類別、★ 超重要，或名稱、備註裡有的字。":"";if(gEdit.err){renderCfg();return}
+        const id=gEdit.id||"g"+Date.now().toString(36),g={id,n,c:d.c,imp:d.imp,kw,done:d.done,later:d.later},isNew=!gEdit.id,l=isNew?[...CELL.g,g]:CELL.g.map(x=>x.id===id?g:x);
+        gEdit=null;prefsWrite({dayGrp:l,dayOrd:isNew?[id,...CELL.d]:CELL.d.slice()},isNew?`已新增「${n}」，排在最上面。`:`已修改「${n}」。`);renderCfg();return;
+      }
+      if(a==="cfg-gd"&&gEdit&&gEdit.id){const id=gEdit.id,n=grpName(id);gEdit=null;prefsWrite({dayGrp:CELL.g.filter(x=>x.id!==id),dayOrd:CELL.d.filter(x=>x!==id)},`已刪除「${n}」這一組，項目都還在。`);renderCfg();return}
+      if(a==="cfg-gr"){prefsWrite({dayGrp:[],dayGn:{},dayOrd:GK.slice(),dayMix:false},"每天項目的順序已恢復原本的。");return}
       if(a==="cfg-mv"){
         const o=order(),i=o.indexOf(k),j=i+Number(b.dataset.v);if(i<0||j<0||j>=o.length)return;
         [o[i],o[j]]=[o[j],o[i]];const prev=cloneL(LAYOUT);place(want(o));
@@ -3436,6 +3582,7 @@ ${bkEdit.err?`<p class="err">${esc(bkEdit.err)}</p>`:""}<div class="bkb"><button
     });
     sec.addEventListener("change",ev=>{
       const el=ev.target;if(!el||!el.dataset)return;
+      if(el.dataset.gf&&gEdit){const d=gEdit.d,f=el.dataset.gf;if(f==="cat")d.c=el.checked?[...d.c.filter(x=>x!==el.value),el.value]:d.c.filter(x=>x!==el.value);else d[f]=el.type==="checkbox"?el.checked:el.value;return}
       if(el.dataset.vf&&vwEdit){const d=vwEdit.d;if(el.dataset.vf==="cat"){d.cats=d.cats.filter(x=>x!==el.value);if(el.checked)d.cats.push(el.value)}else if(el.dataset.vf==="done")d.done=el.checked;else if(el.dataset.vf==="range")d.range=el.value;else if(el.dataset.vf==="after")d.after=el.value;return}
       if(!canWrite||!db)return;
       if(el.dataset.act==="cfg-show"){const k=el.dataset.k,o=curLayout();if(el.checked)delete o.hide[k];else o.hide[k]=1;saveLayout(o,el.checked?`已顯示「${secN(k)}」`:`已藏起「${secN(k)}」，裡面的東西都還在。`);return}
@@ -3444,11 +3591,13 @@ ${bkEdit.err?`<p class="err">${esc(bkEdit.err)}</p>`:""}<div class="bkb"><button
     });
     sec.addEventListener("input",ev=>{
       const el=ev.target;if(!el||!el.dataset)return;
+      if(el.dataset.gf&&gEdit){const d=gEdit.d,f=el.dataset.gf;if(f==="cat")d.c=el.checked?[...d.c.filter(x=>x!==el.value),el.value]:d.c.filter(x=>x!==el.value);else d[f]=el.type==="checkbox"?el.checked:el.value;return}
       if(el.dataset.vf&&vwEdit){if(el.dataset.vf==="title")vwEdit.d.title=el.value;else if(el.dataset.vf==="kw")vwEdit.d.kw=el.value;return}
       if(el.dataset.cf==="name"&&cfgEdit)cfgEdit.v=el.value;
     });
     sec.addEventListener("keydown",ev=>{
       const el=ev.target;if(ev.key!=="Enter"||!el||!el.dataset)return;
+      if(el.dataset.gf&&el.type!=="checkbox"){ev.preventDefault();const b=$("cfgbody").querySelector('[data-act="cfg-gs"]');if(b)b.click();return}
       if(el.dataset.cf==="name"){ev.preventDefault();const b=$("cfgbody").querySelector('[data-act="cfg-save"]');if(b)b.click()}
       else if(el.dataset.vf==="title"||el.dataset.vf==="kw"){ev.preventDefault();const box=el.closest(".vwf"),b=box&&box.querySelector('[data-act="vw-save"]');if(b)b.click()}
     });
@@ -3587,7 +3736,7 @@ const dinfo=$("dinfo");
 const tnum=t=>{const m=String(t||"").match(/^(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null};
 function reflow(day,id,newTime){
   const ids=DO[day];
-  if(!db||!Array.isArray(ids)||!ids.includes(id)||tmin(newTime)===null)return;
+  if(!db||!Array.isArray(ids)||!ids.includes(id)||tmin(newTime)===null||DF.has(day))return;
   const rest=ids.filter(x=>x!==id);
   DO={...DO,[day]:rest};
   write(()=>db.doc("dayorder/"+day).set({date:day,ids:rest,at:new Date().toISOString()}));
@@ -3663,7 +3812,8 @@ dinfo.addEventListener("click",ev=>{
     if(!db)return;
     const base=sortDay(inst(Number(sel.slice(0,4))).filter(e=>covers(e,sel)),sel),shown=doneLast(base.filter(vis),sel);
     const i=shown.findIndex(e=>e.id===b.dataset.id),j=b.dataset.act==="ev-up"?i-1:i+1;
-    if(i<0||j<0||j>=shown.length||isDone(shown[i],sel)!==isDone(shown[j],sel)||!canSwap(shown[i],shown[j]))return;
+    if(i<0||j<0||j>=shown.length)return;
+    if(DF.has(sel)||dayRank(shown[i],sel)!==dayRank(shown[j],sel)||!canSwap(shown[i],shown[j])){const l=shown.map(e=>e.id);[l[i],l[j]]=[l[j],l[i]];dayFree(l);return}
     const ids=base.map(e=>e.id).filter(x=>x!==shown[i].id),y=ids.indexOf(shown[j].id);
     ids.splice(b.dataset.act==="ev-up"?y:y+1,0,shown[i].id);
     DO={...DO,[sel]:ids};renderGrid();renderDetail();
@@ -4277,7 +4427,7 @@ document.addEventListener("click",async ev=>{
 });
 function backupJSON(){
   const strip=a=>a.map(x=>JSON.parse(JSON.stringify(x)));
-  return JSON.stringify({app:appTitle,version:1,exportedAt:new Date().toISOString(),events:strip(EV),chores:strip(CH),maybe:strip(MB),undated:strip(UD),lists:strip(LS),journal:JA.map(r=>({id:r.id,date:r.date,text:r.text,...(r.title?{title:r.title}:{})})),dayorder:Object.keys(DO).sort().map(k=>({date:k,ids:DO[k]})),countdowns:strip(CD),cats:CATDB,dayx:Object.keys(DX).sort().map(k=>({date:k,x:DX[k]})),settings:{title:appTitle},layout:LAYOUT?{cards:LAYOUT.cards.slice(),hide:{...LAYOUT.hide},name:{...LAYOUT.name},at:LAYOUT.at||""}:undefined,prefs:PREFS?{...PREFS,dayStart:DAY_START_H,weekStart:WEEK_START}:undefined,texts:TEXTS?{txt:{...TEXTS.txt},off:{...TEXTS.off}}:undefined,views:strip(VW),blocks:strip(BK),fevents:strip(FE),fdayx:Object.keys(FDX).sort().map(k=>({date:k,x:FDX[k]})),fcountdowns:strip(FCD),friends:FSET?JSON.parse(JSON.stringify(FSET)):undefined,plog:Object.keys(PLRAW).sort().map(id=>({...JSON.parse(JSON.stringify(PLRAW[id])),id})),plogset:PSET?JSON.parse(JSON.stringify(PSET)):undefined,plognotes:PNOTES?{text:PNOTES}:undefined},null,2);
+  return JSON.stringify({app:appTitle,version:1,exportedAt:new Date().toISOString(),events:strip(EV),chores:strip(CH),maybe:strip(MB),undated:strip(UD),lists:strip(LS),journal:JA.map(r=>({id:r.id,date:r.date,text:r.text,...(r.title?{title:r.title}:{})})),dayorder:Object.keys(DO).sort().map(k=>({date:k,ids:DO[k],...(DF.has(k)?{free:true,auto:DF.get(k)}:{})})),countdowns:strip(CD),cats:CATDB,dayx:Object.keys(DX).sort().map(k=>({date:k,x:DX[k]})),settings:{title:appTitle},layout:LAYOUT?{cards:LAYOUT.cards.slice(),hide:{...LAYOUT.hide},name:{...LAYOUT.name},at:LAYOUT.at||""}:undefined,prefs:PREFS?{...PREFS,dayStart:DAY_START_H,weekStart:WEEK_START}:undefined,texts:TEXTS?{txt:{...TEXTS.txt},off:{...TEXTS.off}}:undefined,views:strip(VW),blocks:strip(BK),fevents:strip(FE),fdayx:Object.keys(FDX).sort().map(k=>({date:k,x:FDX[k]})),fcountdowns:strip(FCD),friends:FSET?JSON.parse(JSON.stringify(FSET)):undefined,plog:Object.keys(PLRAW).sort().map(id=>({...JSON.parse(JSON.stringify(PLRAW[id])),id})),plogset:PSET?JSON.parse(JSON.stringify(PSET)):undefined,plognotes:PNOTES?{text:PNOTES}:undefined},null,2);
 }
 function backupMD(){
   const out=["# "+appTitle+"備份","","匯出時間："+new Date().toLocaleString("zh-TW",{hour12:false}),""];
@@ -4630,7 +4780,7 @@ function checkDay(){
 }
 /* 畫面設定裡的「一天從幾點開始算」「一週從哪天開始」 */
 function onPrefs(v){
-  PREFS=v&&typeof v==="object"?(({at,...x})=>x)(v):null;const P=PREFS||{},n0=Number(P.maxItems),c={x:P.xMark===false?0:1,c:P.chNum===false?0:1,j:P.jrMark===false?0:1,p:P.picMark===false?0:1,o:P.outMon===false?0:1,n:Number.isInteger(n0)&&n0>=1&&n0<=10?n0:3},cc=JSON.stringify(c)!==JSON.stringify(CELL);CELL=c;
+  PREFS=v&&typeof v==="object"?(({at,...x})=>x)(v):null;const P=PREFS||{},gs=grpClean(P.dayGrp),n0=Number(P.maxItems),c={x:P.xMark===false?0:1,c:P.chNum===false?0:1,j:P.jrMark===false?0:1,p:P.picMark===false?0:1,d:ordClean(P.dayOrd,gs),g:gs,gn:gnClean(P.dayGn),m:P.dayMix===true?1:0,o:P.outMon===false?0:1,n:Number.isInteger(n0)&&n0>=1&&n0<=10?n0:3},cc=JSON.stringify(c)!==JSON.stringify(CELL);CELL=c;
   const ds=PREFS&&Number.isInteger(PREFS.dayStart)&&PREFS.dayStart>=0&&PREFS.dayStart<=6?PREFS.dayStart:3,ws=PREFS&&PREFS.weekStart===1?1:0;
   if(ds===DAY_START_H&&ws===WEEK_START){if(cc)all();else renderCfg();return}
   DAY_START_H=ds;WEEK_START=ws;checkDay();all();
@@ -5999,7 +6149,7 @@ const norm=(snap,fn)=>snap.docs.map(d=>({id:d.id,...(d.data()||{})})).filter(fn)
   db.collection("blocks").onSnapshot(s=>onBlocks(norm(s,b=>(b.type==="text"||b.type==="list")&&typeof b.title==="string"&&!!b.title.trim()).sort((a,b)=>String(a.at||"").localeCompare(String(b.at||"")))),()=>{});
   db.collection("views").onSnapshot(s=>{VW=norm(s,v=>typeof v.title==="string"&&!!v.title.trim()).sort((a,b)=>String(a.at||"").localeCompare(String(b.at||"")));renderViews();renderCfg()},()=>{});
   db.doc("settings/main").onSnapshot(s=>{const v=s.exists?s.data()||{}:{};if(typeof v.title==="string"&&v.title.trim())showTitle(v.title.trim())},()=>{});
-  db.collection("dayorder").onSnapshot(s=>{const m={};s.docs.forEach(d=>{const v=d.data()||{};if(okDate(v.date)&&Array.isArray(v.ids))m[v.date]=v.ids.filter(x=>typeof x==="string")});DO=m;renderGrid();renderDetail()},fail);
+  db.collection("dayorder").onSnapshot(s=>{const m={},fr=new Map();s.docs.forEach(d=>{const v=d.data()||{};if(okDate(v.date)&&Array.isArray(v.ids))m[v.date]=v.ids.filter(x=>typeof x==="string");if(v.free===true&&Array.isArray(v.ids))fr.set(v.date,Array.isArray(v.auto)?v.auto.filter(x=>typeof x==="string"):[])});DO=m;DF=fr;renderGrid();renderDetail()},fail);
   db.collection("journal").onSnapshot(s=>{jrSet(s.docs.map(d=>({...(d.data()||{}),id:d.id})));renderGrid();loadJ();renderJMonth();if(SQ.open)renderSearch()},fail);
   db.collection("dayx").onSnapshot(s=>{const m={};s.docs.forEach(d=>{const v=d.data()||{};if(okDate(v.date)&&typeof v.x==="boolean")m[v.date]=v.x});DX=m;renderGrid();renderDetail()},fail);
   db.collection("countdowns").onSnapshot(s=>{CD=norm(s,c=>c.title&&okDate(c.date)).sort((a,b)=>a.date.localeCompare(b.date));renderCD()},fail);
@@ -6053,7 +6203,7 @@ body.lmode>*:not(.lwrap):not(a):not(.picx){display:none!important}
    切換鈕按「記帳本」就把它蓋上來，按其他的就收起來；兩邊用同一個資料庫，所以不會各存各的。 */
 (function(){
   "use strict";
-  var BUILD="2edbb61ba5";
+  var BUILD="fb15ffa756";
   var wrap=null,fr=null,readyRes=null,readyP=null,isReady=false,shown=false;
   var make=function(){
     if(fr)return;
