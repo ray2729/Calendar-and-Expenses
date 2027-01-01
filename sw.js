@@ -1,5 +1,5 @@
 /* Calendar-and-Expenses：讓網頁可以離線打開。資料不會經過這裡，只快取網頁本身和字型。 */
-const V="cae-fb15ffa756";
+const V="cae-f11e5a0106";
 const FONTS="cae-fonts";
 const SHELL=["./","./index.html","./ledger.html","./video.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png"];
 self.addEventListener("install",e=>{
